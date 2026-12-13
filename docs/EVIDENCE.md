@@ -85,3 +85,27 @@ Wrote Git fixtures first. The initial run failed because the implementation modu
 | Production build (repository root) | `npm.cmd run build` | Passed | 0 | Angular emitted the booking application and four lazy chunks. Node runs the tracer TypeScript directly. |
 | Booking trace (isolated Git repository of the booking sources) | `node <repository>/packages/tracer/src/main.ts HEAD~1 HEAD` | Passed | 0 | Changed the maximum party size in booking-state.ts from 4 to 3. Base c5e55d3b25339593050423e076caa9cf24617d92 and head 3aa63425744fae489c5c7e242c2ce9ef7d0658fd. One modified file, four routes in affected mode and zero unresolved files. Each step has an inject edge from the service, a lazy edge to its entry in main.ts and a route edge to its URL. PowerShell Test-Json validated the output against the trace definition. |
 | Lint and planted-bug benchmark | No scripts | Planned | — | No runnable entry points. |
+
+### Booking route-local tracer check
+
+The user asked for a route-local check after the shared service selected all four routes. In a local clone under `test-results/`, changed the heading in `apps/booking/src/step-4.ts` from “Review your booking” to “Review your trip” and committed that single file. Ran `node <repository>/packages/tracer/src/main.ts HEAD~1 HEAD` from the clone. Exit 0. Comparing `548a4ba` with the local fixture commit `daec78a` selected only `/booking/step-4` in `affected` mode with zero unresolved files. Both revisions reported the same path from `step-4.ts` through its lazy route entry in `main.ts` to the URL.
+
+### Runner and compare verification, 13 December 2026
+
+Publication model `gpt-6.2-sol`. Reasoning effort unavailable. The supplied picker entry still contained the placeholders `<model>, <effort>`.
+
+The user approved a separate runner and compare branch and a draft PR with `ripple-intent: /booking/step-2`. The commit includes source, tests, configuration and documentation. Generated evidence stays under the ignored `test-results/` directory.
+
+All checks ran from the repository root. The identical control explicitly selected all four routes for two independent builds of `548a4ba`. The planted revision `212c3c1` changed only the displayed step 4 total. The actual tracer selected that route. The trusted flow captured the review screen before asserting £120.
+
+| Check | Command | Status | Exit | Observed result |
+| --- | --- | --- | --- | --- |
+| Workspace and Angular tests | `npm.cmd test` | Passed | 0 | 34 Node test entries and 4 Angular unit tests passed, including missing-flow and missing-evidence cases. |
+| Booking production build | `npm.cmd run build` | Passed | 0 | Generated the four lazy booking chunks. |
+| Real-build control and plant | `npm.cmd run test:capture` | Passed | 0 | Control: 9 checkpoints per side, zero findings, clear. Plant: £130 observed, 71 differing pixels at review-total, one possible side effect. Head flow error and overall incomplete. |
+| Browser signal fixture | `node --test packages/runner/test/signals.integration.test.ts` | Passed | 0 | Real Chromium captured and compared a changed API path, a new console error and an axe label violation. All were flagged without intent. This fixture also belongs to the test:capture command. |
+| Existing wizard flows | `npm.cmd run test:flows` | Passed | 0 | All 10 desktop and mobile cases passed. |
+| Report contract | PowerShell `Test-Json` against `docs/architecture/report.schema.json` | Passed | 0 | Validated both final reports in test-results/ripple/run-7ykmzo and run-h5rh7f. |
+| Lint and full planted-bug benchmark | No scripts | Planned | — | No runnable entry points. |
+
+The first cross-volume Git clone failed to hard-link objects. The runner now copies them. The initial identical control showed one-level RGB differences on 8–17 edge pixels in four checkpoints. A fixed pixelmatch threshold of 0.01 cleared two independent identical controls. An intervening head build failed before capture; its report correctly marked the route as an error. Build diagnostics now include the compiler output or exit signal. The final planted case completed both builds and detected the wrong total without changing the existing assertion.

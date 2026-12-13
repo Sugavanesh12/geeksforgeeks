@@ -10,7 +10,9 @@
     "demo": "ng serve booking",
     "trace": "node packages/tracer/src/main.ts",
     "test:tracer": "node --test packages/tracer/test/trace.test.ts",
-    "test": "node --test tests/workspaces.test.ts packages/tracer/test/trace.test.ts && ng test booking --watch=false",
+    "capture:booking": "node packages/runner/src/booking-run.ts",
+    "test:capture": "node --test --test-concurrency=1 packages/runner/test/booking.integration.test.ts packages/runner/test/signals.integration.test.ts",
+    "test": "node --test tests/workspaces.test.ts packages/tracer/test/trace.test.ts packages/compare/test/compare.test.ts && ng test booking --watch=false",
     "test:flows": "playwright test --workers=1",
     "build": "ng build booking"
   },

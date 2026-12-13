@@ -95,10 +95,16 @@ Dynamic imports, computed routes, ambiguous providers, unresolved selector scope
 
 ## Repeatable capture
 
+The booking runner uses the flow bodies in `flows/booking-flows.ts` for both revisions and for the standalone Playwright specs. The review flow captures `review-total` before asserting the displayed amount. A final `flow-end` checkpoint captures events after the last action, including the quote POST on step 2. An interrupted flow retains earlier checkpoints and attempts a diagnostic `flow-error` capture.
+
+Each side records per-route coverage with required checkpoint IDs and a status of `passed`, `not checked` (missing flow) or `error`. Incomplete coverage takes precedence over review. Matched earlier checkpoints can still yield findings. Each named checkpoint stores its screenshot, a fresh axe scan, and request/error occurrences since the preceding checkpoint.
+
+Booking builds use disposable Git checkouts, each revision's lockfile and a loopback static server. The registered route flows, browser and mock data come from the invoking workspace. Run the local adapter against trusted booking revisions. Its checkout isolates build outputs but executes build code with the local user's permissions.
+
 - Pin the same OS image, bundled Chromium revision, font files and font configuration for both builds. Use a 1280 × 800 CSS-pixel viewport, scale factor 1, light scheme, UTC and a fixed locale. Wait for `document.fonts.ready` and the flow's explicit ready assertion.
 - Install a fixed clock before navigation. Use a seeded mock catalogue, stable IDs and deterministic request fulfilment. Start each route/side in a clean browser context with the same seed. Block service workers and unexpected external network requests.
 - Request reduced motion, disable CSS transitions and screenshot animations, hide the caret, and explicitly settle asynchronous UI updates. Capture identical named checkpoints. Freeze only documented noise; keep changing booking values observable.
-- Record the runner image, font/fixture/flow revisions and comparison settings in run metadata alongside the artifact. Start with pixelmatch threshold 0 and explicit anti-alias handling; calibrate only on repeated identical builds. Preserve both original PNGs. Different dimensions are a visual finding with both sizes, without calling pixelmatch on incompatible buffers. A missing capture is incomplete. [Playwright screenshots](https://playwright.dev/docs/screenshots)
+- The booking comparator uses pixelmatch threshold 0.01 and includes anti-aliased pixels. Identical Windows Chromium builds at threshold zero differed at 8–17 edge pixels per affected screenshot, by at most one intensity level per channel. Both original PNGs are preserved. Different dimensions produce a visual finding with both sizes. A missing capture is incomplete. [Playwright screenshots](https://playwright.dev/docs/screenshots)
 
 ## GitHub Actions trust boundaries
 

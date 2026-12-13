@@ -247,6 +247,7 @@
         "side",
         "revision",
         "status",
+        "coverage",
         "checkpoints",
         "errors"
       ],
@@ -271,6 +272,19 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/checkpoint"
+          }
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["route", "status", "required"],
+            "properties": {
+              "route": { "type": "string", "pattern": "^/" },
+              "status": { "enum": ["passed", "not checked", "error"] },
+              "required": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+            }
           }
         },
         "errors": {
