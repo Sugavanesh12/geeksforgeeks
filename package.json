@@ -8,7 +8,9 @@
   ],
   "scripts": {
     "demo": "ng serve booking",
-    "test": "node --test tests/workspaces.test.ts && ng test booking --watch=false",
+    "trace": "node packages/tracer/src/main.ts",
+    "test:tracer": "node --test packages/tracer/test/trace.test.ts",
+    "test": "node --test tests/workspaces.test.ts packages/tracer/test/trace.test.ts && ng test booking --watch=false",
     "test:flows": "playwright test --workers=1",
     "build": "ng build booking"
   },

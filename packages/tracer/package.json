@@ -2,5 +2,9 @@
   "name": "@ripple/tracer",
   "version": "0.0.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@angular/compiler": "22.3.3",
+    "ts-morph": "28.0.0"
+  }
 }
