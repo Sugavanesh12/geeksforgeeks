@@ -1,0 +1,12 @@
+diff --git a/apps/booking/src/booking-state.ts b/apps/booking/src/booking-state.ts
+--- a/apps/booking/src/booking-state.ts
++++ b/apps/booking/src/booking-state.ts
+@@ -30 +30,7 @@
+-    return { tripId: this.trip().id, travellers: this.travellers(), bike: this.hasBike(), total: this.total() };
++    return {
++      tripId: this.trip().id,
++      travellers: this.travellers(),
++      bike: this.hasBike(),
++      total: this.total(),
++      currency: 'GBP',
++    };

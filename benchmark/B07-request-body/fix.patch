@@ -1,0 +1,18 @@
+diff --git a/apps/booking/src/booking-state.ts b/apps/booking/src/booking-state.ts
+--- a/apps/booking/src/booking-state.ts
++++ b/apps/booking/src/booking-state.ts
+@@ -30,7 +30 @@
+-    return {
+-      tripId: this.trip().id,
+-      travellers: this.travellers(),
+-      bike: this.hasBike(),
+-      total: this.total(),
+-      currency: 'GBP',
+-    };
++    return { tripId: this.trip().id, travellers: this.travellers(), bike: this.hasBike(), total: this.total() };
+diff --git a/apps/booking/src/step-2.ts b/apps/booking/src/step-2.ts
+--- a/apps/booking/src/step-2.ts
++++ b/apps/booking/src/step-2.ts
+@@ -31 +31 @@
+-    this.http.post('/api/quote', this.state.payload()).subscribe({
++    this.http.post('/api/quote', { ...this.state.payload(), currency: 'GBP' }).subscribe({

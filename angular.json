@@ -1,0 +1,48 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "analytics": false
+  },
+  "projects": {
+    "booking": {
+      "projectType": "application",
+      "root": "apps/booking",
+      "sourceRoot": "apps/booking/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/booking",
+            "browser": "apps/booking/src/main.ts",
+            "index": "apps/booking/src/index.html",
+            "tsConfig": "apps/booking/tsconfig.app.json",
+            "styles": [
+              "@angular/material/prebuilt-themes/azure-blue.css",
+              "apps/booking/src/styles.css"
+            ]
+          },
+          "configurations": {
+            "development": {
+              "optimization": false,
+              "sourceMap": true
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "booking:build:development"
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "apps/booking/tsconfig.spec.json",
+            "buildTarget": "booking:build:development"
+          }
+        }
+      }
+    }
+  }
+}

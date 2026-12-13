@@ -1,0 +1,48 @@
+* { box-sizing: border-box; }
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #183e34;
+  background: #f6f5ee;
+  --mat-sys-primary: #195541;
+  --mat-sys-on-primary: #fff;
+}
+body { margin: 0; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem max(5vw, 1rem); background: #163f34; color: white; }
+.brand { display: flex; align-items: center; gap: .65rem; font: bold 1.5rem Georgia, serif; }
+.mark { border: 1px solid #c3d9bd; border-radius: 50%; padding: .22em .28em; color: #e7ebc7; font-style: italic; }
+main { max-width: 71rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 3rem) 3rem; }
+nav ol { display: flex; flex-wrap: wrap; gap: .75rem 2rem; list-style: none; padding: 0 0 1.5rem; margin: 0 0 2rem; border-bottom: 1px solid #c2cbbc; }
+nav li { display: inline-flex; gap: .5rem; align-items: center; }
+.number { display: inline-grid; place-items: center; border: 1px solid #78897f; border-radius: 100%; width: 1.65rem; height: 1.65rem; }
+.current { font-weight: bold; }
+.current .number { background: #195541; color: white; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(16rem, 1fr); gap: 2rem; align-items: start; }
+.form-panel, aside { background: #fffef9; border: 1px solid #c3cbbd; border-radius: 1rem; padding: clamp(1.25rem, 3vw, 2.5rem); }
+aside { background: #e6edda; border-top: .45rem solid #256049; }
+.eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin: 0; }
+h1, h2 { font-family: Georgia, serif; font-weight: 500; line-height: 1.1; margin: .65rem 0 1.75rem; }
+h1 { font-size: clamp(2.3rem, 5vw, 3.65rem); }
+h2 { font-size: 2rem; margin-bottom: .75rem; }
+p { line-height: 1.5; }
+mat-radio-group { display: grid; gap: .8rem; }
+mat-radio-button { border: 1px solid #afbdb1; border-radius: .5rem; padding: .6rem; }
+mat-radio-button:has(input:checked) { border-color: #20553e; background: #f0f5e9; }
+mat-radio-button strong, mat-radio-button label span { display: block; }
+mat-radio-button strong { font-size: 1.05rem; }
+label[for=travellers] { display: block; font-weight: 600; margin-bottom: .5rem; }
+select { font: inherit; border: 1px solid #798b7f; border-radius: .4rem; padding: .6rem 1rem; background: white; min-width: 6rem; }
+dl { display: grid; grid-template-columns: 1fr auto; gap: .75rem; margin: 1.5rem 0; }
+dd { margin: 0; text-align: right; font-weight: 600; }
+.ticket-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 1rem; border-top: 1px dashed #80977f; }
+.ticket-total strong { font: bold 2rem Georgia, serif; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+[role=status]:not(:empty) { padding: 1rem; border-left: .25rem solid #286244; background: #eef4e6; }
+:focus-visible { outline: 3px solid #9c4900; outline-offset: 3px; }
+@media (max-width: 720px) {
+  .layout { grid-template-columns: 1fr; gap: 1rem; }
+  nav ol { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
+}
