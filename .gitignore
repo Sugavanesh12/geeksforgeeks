@@ -1,0 +1,26 @@
+# Dependencies and generated output
+node_modules/
+dist/
+out-tsc/
+.angular/cache/
+coverage/
+playwright-report/
+playwright/.cache/
+test-results/
+*.log
+*.tsbuildinfo
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+playwright/.auth/
+
+# OS files
+.DS_Store
+Thumbs.db
