@@ -1,0 +1,519 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ripple report v1",
+  "$ref": "#/$defs/report",
+  "$defs": {
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base",
+        "head",
+        "changedFiles",
+        "mode",
+        "routes",
+        "unresolved"
+      ],
+      "properties": {
+        "changedFiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "path", "oldPath"],
+            "properties": {
+              "status": { "enum": ["A", "M", "D", "R", "T"] },
+              "path": { "type": "string" },
+              "oldPath": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "base": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"
+        },
+        "head": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"
+        },
+        "mode": {
+          "enum": [
+            "affected",
+            "all"
+          ]
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "route",
+              "existsOn",
+              "paths"
+            ],
+            "properties": {
+              "route": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "existsOn": {
+                "enum": [
+                  "base",
+                  "head",
+                  "both"
+                ]
+              },
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "side",
+                    "changedFile",
+                    "edges"
+                  ],
+                  "properties": {
+                    "side": {
+                      "enum": [
+                        "base",
+                        "head"
+                      ]
+                    },
+                    "changedFile": {
+                      "type": "string"
+                    },
+                    "edges": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "from",
+                          "via",
+                          "to"
+                        ],
+                        "properties": {
+                          "from": {
+                            "type": "string"
+                          },
+                          "via": {
+                            "enum": [
+                              "import",
+                              "inject",
+                              "template",
+                              "style",
+                              "lazy",
+                              "route"
+                            ]
+                          },
+                          "to": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "file",
+              "reason"
+            ],
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route",
+        "id",
+        "screenshot",
+        "requests",
+        "consoleErrors",
+        "violations"
+      ],
+      "properties": {
+        "route": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "id": {
+          "type": "string"
+        },
+        "screenshot": {
+          "type": "string",
+          "pattern": "^assets/[a-zA-Z0-9_-]+\\.png$"
+        },
+        "requests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "method",
+              "pathAndQuery",
+              "body",
+              "count"
+            ],
+            "properties": {
+              "method": {
+                "type": "string"
+              },
+              "pathAndQuery": {
+                "type": "string"
+              },
+              "body": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "consoleErrors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "message",
+              "count"
+            ],
+            "properties": {
+              "message": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule",
+              "target"
+            ],
+            "properties": {
+              "rule": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "side",
+        "revision",
+        "status",
+        "checkpoints",
+        "errors"
+      ],
+      "properties": {
+        "side": {
+          "enum": [
+            "base",
+            "head"
+          ]
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "incomplete"
+          ]
+        },
+        "checkpoints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/checkpoint"
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "route",
+              "checkpoint",
+              "message",
+              "nextAction"
+            ],
+            "properties": {
+              "route": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^/"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "checkpoint": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "nextAction": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route",
+        "checkpoint",
+        "signal",
+        "kind",
+        "classification",
+        "detail",
+        "baseEvidence",
+        "headEvidence",
+        "diffImage",
+        "changedPixels"
+      ],
+      "properties": {
+        "route": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "checkpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "signal": {
+          "enum": [
+            "visual",
+            "request",
+            "console",
+            "axe",
+            "route"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "added",
+            "removed",
+            "changed"
+          ]
+        },
+        "classification": {
+          "enum": [
+            "intended",
+            "possible-side-effect"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        },
+        "baseEvidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "headEvidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "diffImage": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^assets/[a-zA-Z0-9_-]+\\.png$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "changedPixels": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "trace",
+        "intent",
+        "captures",
+        "findings",
+        "verdict",
+        "diagnostics"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "trace": {
+          "$ref": "#/$defs/trace"
+        },
+        "intent": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "route",
+            "status"
+          ],
+          "properties": {
+            "route": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^/"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "enum": [
+                "valid",
+                "missing",
+                "malformed",
+                "duplicate",
+                "unknown"
+              ]
+            }
+          }
+        },
+        "captures": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "base",
+            "head"
+          ],
+          "properties": {
+            "base": {
+              "$ref": "#/$defs/capture"
+            },
+            "head": {
+              "$ref": "#/$defs/capture"
+            }
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/finding"
+          }
+        },
+        "verdict": {
+          "enum": [
+            "clear",
+            "review",
+            "incomplete"
+          ]
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "message",
+              "nextAction"
+            ],
+            "properties": {
+              "message": {
+                "type": "string"
+              },
+              "nextAction": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
