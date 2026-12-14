@@ -53,6 +53,9 @@ jobs:
             mkdir -p "$(dirname "$adapter")"
             git show "$PR_HEAD:$adapter" > "$adapter"
           fi
+          # The booking recipe launches npm through Node in each checkout.
+          export npm_execpath="$(readlink -f "$(command -v npm)")"
+          test -f "$npm_execpath"
           node "$adapter" "$RUNNER_TEMP/ripple"
       - name: Upload report and screenshots
         if: ${{ !cancelled() && steps.compare.outcome == 'success' }}
