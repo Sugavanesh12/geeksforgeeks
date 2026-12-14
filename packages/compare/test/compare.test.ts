@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PNG } from '../src/png.ts';
@@ -25,6 +25,32 @@ test('compare evidence, intent and coverage', async t => {
     writeFileSync(join(artifactDir, 'assets', name), PNG.sync.write(img));
   }
   png('a.png', 1);
+  await t.test('observed label and values accompany a highlighted crop linked to original pixels', () => {
+    const base = side('base'), head = side('head');
+    const source = new PNG({width:320, height:170});
+    source.data.fill(255);
+    const labelPixel = Buffer.from([10, 75, 90, 255]);
+    source.data.set(labelPixel, 4*(110*320+20));
+    for (const [capture, value] of [[base,'€17'],[head,'€24']] as const) {
+      const cp = capture.checkpoints[0];
+      cp.screenshot = 'assets/' + capture.side + '.png';
+      cp.observation = {label:'Amount payable', value, bounds:{x:250,y:100,width:30,height:30},
+        labelBounds:{x:20,y:100,width:40,height:30}};
+      if (capture === head) source.data.set([0,0,0,255], 4*(110*320+260));
+      writeFileSync(join(artifactDir, cp.screenshot), PNG.sync.write(source));
+    }
+    const [f] = compare({trace, base, head, artifactDir}).findings;
+    assert.equal(f.detail, 'Amount payable: €17 → €24');
+    assert.equal(f.changedPixels, 1);
+    assert.ok(f.previews);
+    for (const path of Object.values(f.previews)) {
+      const crop = PNG.sync.read(readFileSync(join(artifactDir, path)));
+      assert.deepEqual([crop.width,crop.height], [114,50]);
+      assert.ok(crop.data.includes(labelPixel), 'original label pixels are present');
+      assert.ok(crop.data.includes(Buffer.from([94,48,179,255])));
+    }
+    assert.equal(PNG.sync.read(readFileSync(join(artifactDir, f.baseEvidence!))).width, 320);
+  });
   for (const [signal, field, entry] of [
     ['request', 'requests', { method: 'POST', pathAndQuery: '/confirm', body: '{}', count: 2 }],
     ['console', 'consoleErrors', { message: 'Mock error', count: 1 }],

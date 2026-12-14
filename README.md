@@ -1,5 +1,7 @@
 # Ripple
 
+**Ripple finds changes; you decide whether intended ones are correct.**
+
 Ripple is a planned tool for spotting unintended UI side effects in Angular pull requests. It traces changed files to routes and runs the same Playwright flows against both builds to compare screenshots, API requests, console errors, and accessibility results.
 
 Start with the [project plan](docs/PROJECT_PLAN.md) and [contributor instructions](AGENTS.md). The [evidence log](docs/EVIDENCE.md) records setup and verification results.
@@ -14,3 +16,7 @@ npm.cmd run capture:booking -- trace.json "ripple-intent: /booking/step-2"
 ```
 
 Omit the intent argument to flag every observed difference. The booking adapter prints the path to a new `report.json` under `test-results/ripple/`. Keep the adjacent `assets/` directory with that file. Exit codes are 0 for clear, 1 for review and 2 for incomplete. Run `npm run test:capture` to exercise the identical-build control and the planted step 4 regression against the current Git HEAD.
+
+## Report overview
+
+From the repository root, run `npm.cmd run report -- --port 4221` and open [the local Overview](http://localhost:4221/). The default sample replays a planted shared booking-state change with step 2 intent. The [earlier incomplete sample](http://localhost:4221/?report=sample/report.json) shows the assertion that stopped its flow. To inspect another run, serve the built site from `dist/report-ui/browser/`, place the run's JSON and adjacent assets in a subfolder such as `runs/latest/` on that site, and open `./?report=runs/latest/report.json`. Run `npm.cmd run test:report` for the desktop and mobile browser checks.

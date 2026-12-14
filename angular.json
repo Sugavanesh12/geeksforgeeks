@@ -5,6 +5,29 @@
     "analytics": false
   },
   "projects": {
+    "report-ui": {
+      "projectType": "application",
+      "root": "apps/report-ui",
+      "sourceRoot": "apps/report-ui/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/report-ui",
+            "baseHref": "./",
+            "browser": "apps/report-ui/src/main.ts",
+            "index": "apps/report-ui/src/index.html",
+            "tsConfig": "apps/report-ui/tsconfig.app.json",
+            "styles": ["apps/report-ui/src/styles.css"],
+            "assets": [{"glob": "**/*", "input": "apps/report-ui/public", "output": "/"}]
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {"buildTarget": "report-ui:build"}
+        }
+      }
+    },
     "booking": {
       "projectType": "application",
       "root": "apps/booking",

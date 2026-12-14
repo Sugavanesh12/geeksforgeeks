@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "experimentalDecorators": true,
+    "noEmit": false,
+    "types": [],
+    "outDir": "../../out-tsc/report"
+  },
+  "angularCompilerOptions": {"strictTemplates": true},
+  "include": ["src/**/*.ts"]
+}

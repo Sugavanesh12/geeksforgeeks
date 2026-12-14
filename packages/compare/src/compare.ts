@@ -3,10 +3,11 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import pixelmatch from 'pixelmatch';
 import { PNG } from './png.ts';
+import {writePreviews} from './previews.ts';
 import type { Capture, Checkpoint, Trace } from '../../runner/src/types.ts';
 
 type Signal = 'visual' | 'axe' | 'request' | 'console' | 'route';
-type Finding = { route: string; checkpoint: string | null; signal: Signal; kind: 'added' | 'removed' | 'changed'; classification: 'intended' | 'possible-side-effect'; detail: string; baseEvidence: string | null; headEvidence: string | null; diffImage: string | null; changedPixels: number | null };
+type Finding = { route: string; checkpoint: string | null; signal: Signal; kind: 'added' | 'removed' | 'changed'; classification: 'intended' | 'possible-side-effect'; detail: string; baseEvidence: string | null; headEvidence: string | null; diffImage: string | null; changedPixels: number | null; previews?: {before:string; after:string} };
 
 function parseIntent(text: string, routes: Set<string>) {
   const lines = text.split(/\r?\n/).map(s => s.trim()).filter(s => /^ripple-intent\b/.test(s));
@@ -73,17 +74,25 @@ export function compare({ trace, base, head, intentText = '', knownRoutes = [], 
     }
     try {
       const left = image(artifactDir, a.screenshot), right = image(artifactDir, b.screenshot);
+      const observed = a.observation && b.observation && a.observation.label === b.observation.label
+        && a.observation.value !== b.observation.value
+        ? a.observation.label + ': ' + a.observation.value + ' → ' + b.observation.value : '';
       if (left.width !== right.width || left.height !== right.height) {
-        finding(a.route, a.id, 'visual', a.screenshot, b.screenshot, `Dimensions changed from ${left.width}×${left.height} to ${right.width}×${right.height}`);
+        const dimensions = `Dimensions changed from ${left.width}×${left.height} to ${right.width}×${right.height}`;
+        finding(a.route, a.id, 'visual', a.screenshot, b.screenshot, [observed, dimensions].filter(Boolean).join(' · '));
       } else {
         const diff = new PNG({ width: left.width, height: left.height });
         // Identical Chromium builds can rasterize edge pixels one RGB level apart.
         const pixels = pixelmatch(left.data, right.data, diff.data, left.width, left.height, { threshold: 0.01, includeAA: true });
-        if (pixels) {
-          const f = finding(a.route, a.id, 'visual', a.screenshot, b.screenshot, pixels + ' pixels changed');
+        if (pixels || observed) {
+          const f = finding(a.route, a.id, 'visual', a.screenshot, b.screenshot, observed || pixels + ' pixels changed');
           f.changedPixels = pixels;
-          f.diffImage = 'assets/diff-' + createHash('sha256').update(key).digest('hex') + '.png';
-          writeFileSync(join(artifactDir, f.diffImage), PNG.sync.write(diff));
+          if (pixels) {
+            const hash = createHash('sha256').update(key).digest('hex');
+            f.diffImage = 'assets/diff-' + hash + '.png';
+            writeFileSync(join(artifactDir, f.diffImage), PNG.sync.write(diff));
+            f.previews = writePreviews(artifactDir, hash, left, right, diff, a.observation, b.observation);
+          }
         }
       }
     } catch (e) { problem('Image comparison failed for ' + key + ': ' + String(e)); }
