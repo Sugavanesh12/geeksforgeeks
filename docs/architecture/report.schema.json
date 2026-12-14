@@ -3,6 +3,8 @@
   "title": "Ripple report v1",
   "$ref": "#/$defs/report",
   "$defs": {
+    "bounds": {"type":"object","additionalProperties":false,"required":["x","y","width","height"],
+      "properties":{"x":{"type":"number"},"y":{"type":"number"},"width":{"type":"number","minimum":0},"height":{"type":"number","minimum":0}}},
     "trace": {
       "type": "object",
       "additionalProperties": false,
@@ -153,6 +155,14 @@
         "violations"
       ],
       "properties": {
+        "observation": {
+          "type": "object", "additionalProperties": false, "required": ["label","value","bounds"],
+          "properties": {
+            "label": {"type":"string"}, "value": {"type":"string"},
+            "bounds": {"$ref":"#/$defs/bounds"},
+            "labelBounds": {"$ref":"#/$defs/bounds"}
+          }
+        },
         "route": {
           "type": "string",
           "pattern": "^/"
@@ -347,6 +357,13 @@
         "changedPixels"
       ],
       "properties": {
+        "previews": {
+          "type":"object","additionalProperties":false,"required":["before","after"],
+          "properties":{
+            "before":{"type":"string","pattern":"^assets/[a-zA-Z0-9_-]+\\.png$"},
+            "after":{"type":"string","pattern":"^assets/[a-zA-Z0-9_-]+\\.png$"}
+          }
+        },
         "route": {
           "type": "string",
           "pattern": "^/"

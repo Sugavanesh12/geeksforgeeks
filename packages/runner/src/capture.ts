@@ -76,9 +76,10 @@ export async function capture({ repo, trace, side, artifactDir, flows, recipe, p
           }, { once: true });
         });
         const seen = new Set<string>();
-        async function checkpoint(page: Page, id: string) {
+        async function checkpoint(page: Page, id: string, observation?: Checkpoint['observation']) {
           if (seen.has(id)) throw Error('Duplicate checkpoint ' + id);
           await page.evaluate(() => document.fonts.ready.then(() => undefined));
+          if (!observation && id !== 'flow-error') observation = await flows[row.route].observe?.(page, id);
           const key = createHash('sha256').update(JSON.stringify([row.route, id])).digest('hex');
           const screenshot = 'assets/' + side + '-' + key + '.png';
           await page.screenshot({ path: join(artifactDir, screenshot), animations: 'disabled', caret: 'hide' });
@@ -87,7 +88,7 @@ export async function capture({ repo, trace, side, artifactDir, flows, recipe, p
             const scan = await window.axe.run(document, { resultTypes: ['violations'] });
             return scan.violations.flatMap(v => v.nodes.map(node => ({ rule: v.id, target: JSON.stringify(node.target) })));
           });
-          result.checkpoints.push({ route: row.route, id, screenshot, requests: counted(requests.splice(0)), consoleErrors: counted(errors.splice(0)), violations });
+          result.checkpoints.push({ route: row.route, id, screenshot, ...(observation && {observation}), requests: counted(requests.splice(0)), consoleErrors: counted(errors.splice(0)), violations });
           seen.add(id);
         }
         try {

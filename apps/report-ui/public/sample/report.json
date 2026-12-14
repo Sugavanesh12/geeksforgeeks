@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "trace": {
+    "base": "604fc1f58d0fe31791bf9fb348d723fca1045f18",
+    "head": "0b0d66987fda0e91e558a22a22ad1f7be14b69d6",
+    "changedFiles": [
+      {
+        "status": "M",
+        "path": "apps/booking/src/step-4.ts",
+        "oldPath": null
+      }
+    ],
+    "mode": "affected",
+    "routes": [
+      {
+        "route": "/booking/step-4",
+        "existsOn": "both",
+        "paths": [
+          {
+            "side": "base",
+            "changedFile": "apps/booking/src/step-4.ts",
+            "edges": [
+              {
+                "from": "apps/booking/src/step-4.ts",
+                "via": "lazy",
+                "to": "apps/booking/src/main.ts#/booking/step-4"
+              },
+              {
+                "from": "apps/booking/src/main.ts#/booking/step-4",
+                "via": "route",
+                "to": "/booking/step-4"
+              }
+            ]
+          },
+          {
+            "side": "head",
+            "changedFile": "apps/booking/src/step-4.ts",
+            "edges": [
+              {
+                "from": "apps/booking/src/step-4.ts",
+                "via": "lazy",
+                "to": "apps/booking/src/main.ts#/booking/step-4"
+              },
+              {
+                "from": "apps/booking/src/main.ts#/booking/step-4",
+                "via": "route",
+                "to": "/booking/step-4"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "unresolved": []
+  },
+  "intent": {
+    "status": "valid",
+    "route": "/booking/step-2"
+  },
+  "captures": {
+    "base": {
+      "side": "base",
+      "revision": "604fc1f58d0fe31791bf9fb348d723fca1045f18",
+      "status": "complete",
+      "coverage": [
+        {
+          "route": "/booking/step-4",
+          "status": "passed",
+          "required": [
+            "review-total",
+            "booking-confirmed",
+            "flow-end"
+          ]
+        }
+      ],
+      "checkpoints": [
+        {
+          "route": "/booking/step-4",
+          "id": "review-total",
+          "screenshot": "assets/base-53eb25498edb6b9da097a6af8e043556d3284d4ed591951194fd5e145334df25.png",
+          "requests": [],
+          "consoleErrors": [],
+          "violations": []
+        },
+        {
+          "route": "/booking/step-4",
+          "id": "booking-confirmed",
+          "screenshot": "assets/base-283906bd0fbd99d9f76b697646f43de22593b92dbb4ffa91be88153afe1cdedf.png",
+          "requests": [
+            {
+              "method": "POST",
+              "pathAndQuery": "/api/confirm",
+              "body": "{\"bike\":false,\"total\":120,\"travellers\":1,\"tripId\":\"coast\"}",
+              "count": 1
+            }
+          ],
+          "consoleErrors": [],
+          "violations": []
+        },
+        {
+          "route": "/booking/step-4",
+          "id": "flow-end",
+          "screenshot": "assets/base-c26037264763108ef8a636c5d9b4909db7c9014559cae9edd15dfa84fe5acccd.png",
+          "requests": [],
+          "consoleErrors": [],
+          "violations": []
+        }
+      ],
+      "errors": []
+    },
+    "head": {
+      "side": "head",
+      "revision": "0b0d66987fda0e91e558a22a22ad1f7be14b69d6",
+      "status": "incomplete",
+      "coverage": [
+        {
+          "route": "/booking/step-4",
+          "status": "error",
+          "required": [
+            "review-total",
+            "booking-confirmed",
+            "flow-end"
+          ]
+        }
+      ],
+      "checkpoints": [
+        {
+          "route": "/booking/step-4",
+          "id": "review-total",
+          "screenshot": "assets/head-53eb25498edb6b9da097a6af8e043556d3284d4ed591951194fd5e145334df25.png",
+          "requests": [],
+          "consoleErrors": [],
+          "violations": []
+        },
+        {
+          "route": "/booking/step-4",
+          "id": "flow-error",
+          "screenshot": "assets/head-4f66517e74a6487a82d1880bee5d393cac8c1bbad3530294399972c6ebe55b1e.png",
+          "requests": [],
+          "consoleErrors": [],
+          "violations": []
+        }
+      ],
+      "errors": [
+        {
+          "route": "/booking/step-4",
+          "checkpoint": null,
+          "message": "expect(locator).toHaveText(expected) failed\n\nLocator:  getByTestId('total')\nExpected: \"£120\"\nReceived: \"£130\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveText\" getByTestId('total') with timeout 5000ms\n  - waiting for getByTestId('total')\n    14 × locator resolved to <dd data-testid=\"total\">£130</dd>\n       - unexpected value \"£130\"\n",
+          "nextAction": "Inspect the failed flow and its last captured checkpoint."
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "route": "/booking/step-4",
+      "checkpoint": "review-total",
+      "signal": "visual",
+      "baseEvidence": "assets/base-53eb25498edb6b9da097a6af8e043556d3284d4ed591951194fd5e145334df25.png",
+      "headEvidence": "assets/head-53eb25498edb6b9da097a6af8e043556d3284d4ed591951194fd5e145334df25.png",
+      "detail": "71 pixels changed",
+      "kind": "changed",
+      "classification": "possible-side-effect",
+      "diffImage": "assets/diff-53eb25498edb6b9da097a6af8e043556d3284d4ed591951194fd5e145334df25.png",
+      "changedPixels": 71
+    }
+  ],
+  "verdict": "incomplete",
+  "diagnostics": [
+    {
+      "message": "expect(locator).toHaveText(expected) failed\n\nLocator:  getByTestId('total')\nExpected: \"£120\"\nReceived: \"£130\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveText\" getByTestId('total') with timeout 5000ms\n  - waiting for getByTestId('total')\n    14 × locator resolved to <dd data-testid=\"total\">£130</dd>\n       - unexpected value \"£130\"\n",
+      "nextAction": "Inspect the failed flow and its last captured checkpoint."
+    },
+    {
+      "message": "head /booking/step-4 error",
+      "nextAction": "Inspect coverage and rerun the affected flow."
+    },
+    {
+      "message": "Unpaired checkpoint [\"/booking/step-4\",\"booking-confirmed\"]",
+      "nextAction": "Inspect coverage and rerun the affected flow."
+    },
+    {
+      "message": "Unpaired checkpoint [\"/booking/step-4\",\"flow-end\"]",
+      "nextAction": "Inspect coverage and rerun the affected flow."
+    },
+    {
+      "message": "Unpaired checkpoint [\"/booking/step-4\",\"flow-error\"]",
+      "nextAction": "Inspect coverage and rerun the affected flow."
+    }
+  ]
+}

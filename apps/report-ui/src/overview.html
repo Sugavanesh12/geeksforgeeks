@@ -1,0 +1,155 @@
+<a class="skip" [href]="mainAnchor">Skip to overview</a>
+<header class="mast"><div class="bar">
+  <div class="brand"><span class="brandmark" aria-hidden="true"></span>Ripple</div>
+  <span class="bar-title">Change report</span>
+  @if (data(); as d) {
+    <div class="revisions"><span>Base <code>{{ d.report.trace.base.slice(0, 7) }}</code></span>
+      <span aria-hidden="true">→</span><span>Head <code>{{ d.report.trace.head.slice(0, 7) }}</code></span></div>
+  }
+</div></header>
+<main id="main" tabindex="-1">
+  <div class="title-row"><h1>Report overview</h1>
+    @if (sample) {<span class="sample"><span aria-hidden="true">◉</span> Planted-bug sample</span>}
+  </div>
+  @if (data(); as d) {
+    <section class="verdict" [class.warning]="d.view.incomplete || d.view.unexpected > 0" aria-labelledby="verdict">
+      <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="verdict-body">
+        <p class="eyebrow"><span class="verdict-icon" aria-hidden="true">{{ d.view.incomplete || d.view.unexpected ? '!' : '✓' }}</span> Run verdict</p>
+        <h2 id="verdict">{{ d.view.headline }}</h2>
+        @for (g of d.view.groups; track g.url) {
+          @if (g.possible) {<p class="screen-changes">{{ g.description }}</p>}
+        }
+        @if (d.view.reason) {<p class="reason">{{ d.view.reason }}</p>}
+        <p class="intent">@if (d.report.intent.status === 'valid') {
+          Intended route <code>{{ d.report.intent.route }}</code>
+        } @else {
+          Intent {{ d.report.intent.status }} · All differences need review.
+        }</p>
+      </div>
+    </section>
+
+    <section class="coverage" aria-label="Route coverage">
+      @for (stat of [
+        {icon:'⌘', value:d.view.affected, label:'Routes affected', tone:'lilac'},
+        {icon:'✓', value:d.view.checked, label:'Checked', tone:'mint'},
+        {icon:'−', value:d.view.unchecked, label:'Not checked', tone:'muted'},
+        {icon:'!', value:d.view.errors, label:'Errors', tone:'amber'}
+      ]; track stat.label) {
+        <div class="metric"><span [class]="'metric-icon ' + stat.tone" aria-hidden="true">{{ stat.icon }}</span>
+          <div><strong>{{ stat.value }}</strong><span>{{ stat.label }}</span></div></div>
+      }
+    </section>
+
+    <div class="columns">
+      <section class="panel" aria-labelledby="findings">
+        <div class="panel-head"><h2 id="findings">Findings by route</h2></div>
+        <div class="totals"><b>{{ d.view.findings.length }} changes</b><span class="mint">◇ {{ d.view.intended }} on intended route</span><span class="amber">△ {{ d.view.unexpected }} possible side effects</span></div>
+        <div class="groups" aria-label="Routes with findings" role="group">
+          @for (g of d.view.groups; track g.url) {
+            <button type="button" [attr.aria-pressed]="selectedGroup() === g" (click)="selectedGroup.set(g)">
+              <code>{{ g.url }}</code><span>{{ g.description }}</span>
+              @if (g.intended) {<span class="review-label">Changed on intended route, please review</span>}
+            </button>
+          }
+        </div>
+        @for (f of selectedGroup()?.records ?? []; track f) {
+          <details class="record" [attr.open]="$first ? '' : null">
+            <summary><span>{{ signals[f.signal] }} @if (f.signal === 'request') { · {{ f.kind }} }</span>
+              <code>{{ f.signal === 'request' && f.raw.length > 1 ? f.detail : (f.checkpoint ?? f.route) }}</code>
+              @if (f.signal === 'visual' && f.raw.length > 1) {
+                @for (repeat of f.raw.slice(1); track repeat.number) {
+                  <small class="repeat-note">Finding {{ repeat.number }} at {{ repeat.finding.checkpoint }} repeats finding {{ f.raw[0].number }}</small>
+                }
+              }
+            </summary>
+          <div class="finding">
+            <div class="finding-meta"><span [class]="f.classification === 'intended' ? 'badge mint' : 'badge amber'">
+              <span aria-hidden="true">{{ f.classification === 'intended' ? '✓' : '△' }}</span>
+              {{ f.classification === 'intended' ? 'Changed on intended route, please review' : 'Possible side effect' }}</span>
+              </div>
+            <p class="observation">{{ f.detail }}</p>
+            <div class="evidence">
+              @for (side of [{label:'Before', value:f.baseEvidence, crop:f.previews?.before}, {label:'After', value:f.headEvidence, crop:f.previews?.after}]; track side.label) {
+                <figure><figcaption>{{ side.label }}{{ side.crop ? ' · Detail' : '' }}</figcaption>
+                  @if (f.signal === 'visual' && side.value) {
+                    @if (assetUrl(side.value, d.url); as src) {
+                      <a [href]="src" [attr.aria-label]="'Open full image, ' + side.label.toLowerCase() + ' screenshot for ' + f.route">
+                        <img [src]="assetUrl(side.crop ?? null, d.url) ?? src" [alt]="side.label + (side.crop ? ' highlighted detail at ' : ' at ') + (f.checkpoint ?? f.route)">
+                        @if (side.crop) {<span class="open-image">Open full image <span aria-hidden="true">↗</span></span>}
+                      </a>
+                    } @else {<p>Image unavailable</p>}
+                  } @else {<pre>{{ side.value ?? 'No recorded value' }}</pre>}
+                </figure>
+              }
+            </div>
+            @if (assetUrl(f.diffImage, d.url); as diff) {<a class="diff" [href]="diff">View pixel difference <span aria-hidden="true">↗</span></a>}
+            <div class="raw-evidence">
+              @for (row of f.raw; track row.number) {
+                <div><b>Finding {{ row.number }}</b> · {{ row.finding.checkpoint ?? row.finding.route }}
+                  @if (row.finding.signal === 'request') { · {{ row.finding.kind }} }
+                  @if (row.finding.signal === 'visual' && !$first) {
+                    · Repeated screenshot
+                    @if (assetUrl(row.finding.baseEvidence, d.url); as src) {<a [href]="src">Before</a>}
+                    @if (assetUrl(row.finding.headEvidence, d.url); as src) {<a [href]="src">After</a>}
+                    @if (assetUrl(row.finding.diffImage, d.url); as src) {<a [href]="src">Diff</a>}
+                  }
+                </div>
+              }
+            </div>
+          </div></details>
+        } @empty {<p class="panel-copy">{{ d.view.incomplete ? 'No differences recorded before the check stopped.' : 'No differences were recorded.' }}</p>}
+        <a class="raw-report" [href]="d.url.href">View raw report ({{ d.report.findings.length }} findings)</a>
+      </section>
+
+      <section class="panel" aria-labelledby="impact">
+        <div class="panel-head"><h2 id="impact">Impact map</h2></div>
+        @for (s of d.view.sources; track s.file.path) {
+          <div class="tree">
+            <div class="root-node"><span class="eyebrow">Changed file</span>
+              <code class="file" tabindex="0"><span aria-hidden="true">{{ filename(s.file.path) }}</span><small>{{ s.file.path }}</small></code>
+              @if (s.file.oldPath) {<small>Previously {{ s.file.oldPath }}</small>}
+            </div>
+            @for (reason of s.reasons; track $index) {<p class="map-reason">{{ reason }}</p>}
+            <ul class="branches">
+              @for (r of s.targets; track r.url) {
+                <li><div class="branch-row"><code>{{ r.url }}</code>
+                  <span [class]="r.change.startsWith('Changed on intended') ? 'mint' : r.change === 'No change' ? 'muted' : 'amber'">
+                    {{ r.change.startsWith('Changed on intended') ? '◇' : r.change === 'No change' ? '−' : '△' }} {{ r.change }}</span></div>
+                  @if (r.status !== 'checked') {<small>Coverage · {{ r.status }}</small>}
+                  @if (r.paths.length) {
+                    <details class="witness"><summary>Dependency path</summary>
+                    @for (p of r.paths; track $index) {
+                      <ol class="path">@for (edge of p.edges; track $index) {
+                        <li><span>{{ relations[edge.via] }}</span>@if (edge.via === 'route') {<code>{{ edge.to }}</code>} @else {
+                          <code class="file" tabindex="0"><span aria-hidden="true">{{ filename(edge.to) }}</span><small>{{ edge.to }}</small></code>
+                        }</li>
+                      }</ol><p class="revision-note">{{ p.revision }}</p>
+                    }</details>
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        }
+        @for (r of d.view.otherRoutes; track r.url) {
+          <p class="panel-copy"><code>{{ r.url }}</code> · {{ r.change }}</p>
+        }
+        @if (!d.view.routes.length) {<p class="panel-copy">No affected routes.</p>}
+        @if (d.report.trace.mode === 'all') {<p class="panel-copy">All routes selected.</p>}
+        @for (item of d.view.otherReasons; track $index) {
+          <p class="panel-copy"><code>{{ item.file }}</code> · {{ item.reason }}</p>
+        }
+      </section>
+    </div>
+    @if (d.report.diagnostics.length) {
+      <details class="diagnostics"><summary>Run diagnostics ({{ d.report.diagnostics.length }})</summary>
+        @for (item of d.report.diagnostics; track $index) {
+          <div class="diagnostic"><pre>{{ item.message }}</pre><p>{{ item.nextAction }}</p></div>
+        }
+      </details>
+    }
+  } @else if (error()) {
+    <section class="verdict warning" role="alert"><div class="verdict-body"><p class="eyebrow"><span class="verdict-icon" aria-hidden="true">!</span> Run verdict</p><h2>Check incomplete</h2><p class="reason">{{ error() }}</p></div></section>
+  } @else {<p role="status">Loading report…</p>}
+</main>

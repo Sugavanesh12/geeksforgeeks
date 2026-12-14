@@ -109,3 +109,83 @@ All checks ran from the repository root. The identical control explicitly select
 | Lint and full planted-bug benchmark | No scripts | Planned | — | No runnable entry points. |
 
 The first cross-volume Git clone failed to hard-link objects. The runner now copies them. The initial identical control showed one-level RGB differences on 8–17 edge pixels in four checkpoints. A fixed pixelmatch threshold of 0.01 cleared two independent identical controls. An intervening head build failed before capture; its report correctly marked the route as an error. Build diagnostics now include the compiler output or exit signal. The final planted case completed both builds and detected the wrong total without changing the existing assertion.
+
+## Report Overview · 13 December 2026
+
+The default sample is the runner's original JSON and six PNG assets from the step 4 total regression. Base `604fc1f`, planted head `0b0d669`, declared intent `/booking/step-2`. The bundled JSON matches the source run byte for byte. The tracer selected only `/booking/step-4`. Its review checkpoint captured a 71-pixel difference before the head flow failed its £120 assertion after observing £130.
+
+The user corrected the verdict copy during approval. The headline now reads **1 possible side effect · Check incomplete**. A route counts once across the revisions on which it exists. For the sample the counts are 1 affected, 0 checked, 0 not checked and 1 error. Intended-only findings also remain visible on an incomplete run.
+
+All commands below ran from the repository root on `codex/report-overview`.
+
+| Check | Command | Exit | Observed result |
+| --- | --- | --- | --- |
+| Unit and workspace tests | `npm.cmd test` | 0 | 38 Node test entries and 4 booking Angular tests passed. Includes real sample counts, complete review, missing coverage, missing checkpoints, one-sided routes and local evidence URLs. |
+| Report browser tests | `npm.cmd run test:report` | 0 | 6 passed across desktop and mobile. Verified evidence images, diff link, textual findings, fallback reason, rejection of invalid reports, keyboard navigation and absence of horizontal overflow. Axe reported zero WCAG A/AA violations on the default sample at both widths. |
+| Booking flows | `npm.cmd run test:flows` | 0 | 10 passed across desktop and mobile. |
+| Lint and full benchmark | Planned | — | Entry points are absent. |
+
+The initial sandboxed unit run could not create a temporary Git fixture. Running with fixture access succeeded. The report dev server initially rejected JSON import attributes. The schema loader now uses Angular's plain JSON import and is separate from the Node-tested coverage logic. The installed browser cache initially lacked the headless shell required by locked Playwright. Installing the matching browser runtime restored browser execution without changing package dependencies. The UI screenshots are saved under `test-results/report-ui/`.
+
+## Shared-state Overview · 14 December 2026
+
+| Stage | Task | Model | Reasoning effort | Why | Commit | What I corrected |
+| --- | --- | --- | --- | --- | --- | --- |
+| Report evidence | Replay a shared price change, capture the displayed total and show highlighted evidence | Codex | Unavailable | Show the observed price and whether the comparison finished | Working tree on `codex/report-overview` | Kept fixed-price assertions in normal booking tests. Ripple reads the rendered value and continues to confirmation. Corrected the accessible names of the full-image links after axe flagged a mismatch. |
+
+The reproduction lives in `packages/runner/test/booking.integration.test.ts`. Its disposable Git fixture changes only `booking-state.ts` and applies a £10 charge to a Coastliner booking without a bike. The actual traced revisions were `604fc1f` and `5dc657b` with intent `/booking/step-2`. All four routes finished on both sides. Ripple recorded four intended findings on step 2 and five possible side-effect findings on step 4, including the changed confirmation request. There were zero findings in the independent identical-build control.
+
+The browser captured the visible label **Total due** and values **£120** and **£130** at `review-total`. The comparator counted 404 changed pixels across that checkpoint's full screenshots. Each detail image frames the local change within the recorded total's bounds and opens its original image. The orange outline on the original heading comes from `BookingShell.onStep()` focusing the route heading and the wizard's `:focus-visible` style. The bundled shared-state JSON and all 33 images match the source artifacts in `test-results/ripple/run-TgCiLG/`.
+
+All checks ran from the repository root.
+
+| Command | Exit | Observed result |
+| --- | --- | --- |
+| `npm.cmd test` | 0 | 39 Node test entries and 4 Angular unit tests passed. A synthetic price pair with another currency also verified the label, values and crop border. |
+| `npm.cmd run test:flows` | 0 | All 10 normal booking browser cases passed. |
+| `npm.cmd run test:capture` | 0 | All 4 entries passed, including the real shared-state plant, identical control and browser signal fixture. |
+| `npm.cmd run test:report` | 0 | All 8 desktop and mobile cases passed. The default sample produced zero axe violations at both widths. Verified keyboard opening of the full image, hover and focus paths, fallback evidence, and the earlier incomplete sample's verdict reason. |
+| `npm.cmd run build` | 0 | Booking and report production builds succeeded. |
+| PowerShell `Test-Json` against `docs/architecture/report.schema.json` | 0 | Both bundled reports validated. |
+| Lint and full 15-bug benchmark | Planned | No entry points available. |
+
+Desktop and mobile screenshots are in `test-results/report-ui/`. The older incomplete sample remains available at `?report=sample/report.json`.
+
+## Overview finding audit · 14 December 2026
+
+The audit used the original shared-state sample at base `604fc1f`, head `5dc657b`, before the Overview grouping changed. The planted Coastliner pricing rule adds £10 when the booking has no bike. All nine records remain individually inspectable.
+
+| Route | Signal | Checkpoint | Cause |
+| --- | --- | --- | --- |
+| /booking/step-2 | Visual | travellers-saved | The two-traveller booking total changes from £240 to £250. |
+| /booking/step-2 | Visual | flow-end | The higher total persists on the extras screen at the end of the step 2 flow. |
+| /booking/step-2 | Request removed | flow-end | The original quote POST with total 240 disappears. |
+| /booking/step-2 | Request added | flow-end | The replacement quote POST has total 250. |
+| /booking/step-4 | Visual | review-total | Total due changes from £120 to £130. |
+| /booking/step-4 | Visual | booking-confirmed | The changed price remains visible after confirmation. |
+| /booking/step-4 | Request removed | booking-confirmed | The original confirmation POST with total 120 disappears. |
+| /booking/step-4 | Request added | booking-confirmed | The replacement confirmation POST has total 130. |
+| /booking/step-4 | Visual | flow-end | The final capture repeats the confirmation screen. |
+
+SHA-256 matched on the base pair and on the head pair of the step 4 confirmation and terminal screenshots. Those checkpoints repeat the same visual evidence. The two step 2 screenshot pairs have different hashes and show different screens. Each POST body replacement generates a removal and an addition under the runner's request multiset comparison. The audit found no unexplained noise. Grouping preserves nine raw findings, four intended and five possible side effects.
+
+### Screen-level verdict and review groups
+
+The refreshed real sample uses base `604fc1f`, planted head `fa0c521`, and step 2 intent. All four routes completed. The raw JSON and all PNGs come from `test-results/ripple/run-1z8SuN/`. The crops include captured label and amount pixels on both sides. The runner recorded nine findings. The Overview presents six changes across two screens.
+
+| Screen | Displayed changes and original finding numbers |
+| --- | --- |
+| Step 2 · Changed on intended route, please review | Travellers screenshot (1), flow-end screenshot (2), changed quote request (3 and 4). |
+| Step 4 · Possible side effect | Review screenshot (5), confirmation screenshot (6 with repeated flow-end evidence 9), changed confirmation request (7 and 8). |
+
+The user asked to count screens in the headline, changes in each route group, and retain the original findings for inspection. Screen status and request pairing use the route and classification from the report. Byte-identical before and after PNGs permit nesting repeated visual evidence. Distinct screenshots of the same total remain visible. The README states the human review limit.
+
+Verification from the repository root on `codex/report-overview`:
+
+| Command | Exit | Observed result |
+| --- | --- | --- |
+| `npm.cmd test` | 0 | 43 Node test entries and 4 Angular tests passed. Tests reconcile every raw finding number, verify unchanged JSON, and keep ambiguous, cross-screen, cross-checkpoint and different-method/URL requests separate. |
+| `npm.cmd run test:report` | 0 | 8 Playwright tests across desktop and mobile, including the exact verdict, route review label, repeat under finding 6, request evidence, keyboard navigation, zero axe violations on the default Overview, and reflow at 320 CSS pixels. |
+| `npm.cmd run build` | 0 | Production builds for booking and report UI passed. |
+| PowerShell `Test-Json` with `docs/architecture/report.schema.json` | 0 | The refreshed bundled report validates. |
+| Lint and full 15-case benchmark | Planned | No runnable entry points. |

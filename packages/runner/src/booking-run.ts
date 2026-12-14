@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { bookingFlows, prepareBooking } from '../../../flows/booking-flows.ts';
+import { rippleBookingFlows as bookingFlows, prepareBooking } from '../../../flows/booking-flows.ts';
 import { compare } from '../../compare/src/compare.ts';
 import { capture } from './capture.ts';
 import { buildBooking } from './build.ts';

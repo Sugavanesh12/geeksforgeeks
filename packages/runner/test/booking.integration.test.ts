@@ -30,22 +30,34 @@ test('independent booking builds: identical control and planted review total', a
       assert.ok(side.checkpoints.find(c => c.route === '/booking/step-2' && c.id === 'flow-end')?.requests.some(r => r.pathAndQuery === '/api/quote'));
     }
   });
-  await t.test('a wrong total produces visual evidence before the step 4 assertion fails', async () => {
-    const path = join(repo, 'apps/booking/src/step-4.ts');
-    const source = readFileSync(path, 'utf8'), planted = source.replace('£{{ state.total() }}', '£{{ state.total() + 10 }}');
+  await t.test('a shared fare regression with step 2 intent finishes and flags the step 4 total', async () => {
+    const file = 'apps/booking/src/booking-state.ts';
+    const path = join(repo, file);
+    const source = readFileSync(path, 'utf8'), planted = source.replace('this.hasBike() ? bikeFee : 0', "this.hasBike() ? bikeFee : this.trip().id === 'coast' ? 10 : 0");
     assert.notEqual(source, planted);
     writeFileSync(path, planted);
-    git('add', 'apps/booking/src/step-4.ts');
+    git('add', file);
     git('-c', 'user.name=Ripple fixture', '-c', 'user.email=fixture@example.com', 'commit', '-qm', 'Plant a ten-pound error in the displayed total');
     const selection = trace({ repo, baseSha: base, headSha: 'HEAD' });
-    assert.deepEqual(selection.routes.map(r => r.route), ['/booking/step-4']);
+    assert.deepEqual(selection.routes.map(r => r.route).sort(), Object.keys(bookingFlows).sort());
     const result = await runBooking(repo, selection, 'ripple-intent: /booking/step-2', output);
     console.log('Planted report:', result.path);
     const report = result.report;
-    assert.equal(report.verdict, 'incomplete');
-    assert.equal(report.captures.base.coverage[0].status, 'passed');
-    assert.equal(report.captures.head.coverage[0].status, 'error');
-    assert.ok(report.captures.head.errors.some(e => e.message.includes('£130')));
+    assert.equal(report.verdict, 'review', JSON.stringify(report.diagnostics));
+    for (const capture of Object.values(report.captures)) {
+      assert.equal(capture.status, 'complete');
+      assert.ok(capture.coverage.every(row => row.status === 'passed'));
+    }
+    const total = report.findings.find(f => f.checkpoint === 'review-total' && f.signal === 'visual');
+    assert.equal(total?.detail, 'Total due: £120 → £130');
+    assert.ok(total?.previews && total.diffImage);
+    for (const f of report.findings.filter(f => f.signal === 'visual')) {
+      for (const capture of Object.values(report.captures)) {
+        const point = capture.checkpoints.find(p => p.id === f.checkpoint && p.route === f.route);
+        assert.ok(point?.observation?.labelBounds?.width, 'label geometry for ' + f.route + ' ' + f.checkpoint);
+      }
+    }
+    assert.ok(report.findings.some(f => f.route === '/booking/step-2' && f.classification === 'intended'));
     assert.ok(report.findings.some(f => f.route === '/booking/step-4' && f.checkpoint === 'review-total' && f.signal === 'visual' && f.classification === 'possible-side-effect' && Number(f.changedPixels) > 0));
   });
 });
