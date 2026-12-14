@@ -1,0 +1,82 @@
+name: Ripple
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+concurrency:
+  group: ripple-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24.16.0'
+      - name: Fetch exact PR head
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ && "$PR_HEAD" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags origin "refs/pull/$PR_NUMBER/head:refs/ripple/pr-head"
+          test "$(git rev-parse refs/ripple/pr-head)" = "$PR_HEAD"
+      - name: Install locked tooling and Chromium
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node node_modules/playwright/cli.js install --with-deps chromium
+      - name: Compare booking revisions
+        id: compare
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          SAME_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          # During installation only, the introducing PR supplies the adapter.
+          # Its tooling dependencies, trace, flows and recipe still come from the base checkout.
+          adapter=packages/action/src/analyze.mjs
+          if [[ ! -f "$adapter" ]]; then
+            if [[ "$SAME_REPOSITORY" != true ]]; then
+              echo '## Ripple · Check incomplete' >> "$GITHUB_STEP_SUMMARY"
+              echo 'Install Ripple on the base branch first.' >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            mkdir -p "$(dirname "$adapter")"
+            git show "$PR_HEAD:$adapter" > "$adapter"
+          fi
+          # The booking recipe launches npm through Node in each checkout.
+          export npm_execpath="$(readlink -f "$(command -v npm)")"
+          test -f "$npm_execpath"
+          node "$adapter" "$RUNNER_TEMP/ripple"
+      - name: Upload report and screenshots
+        if: ${{ !cancelled() && steps.compare.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ripple-report-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/ripple/report/run-*/report.json
+            ${{ runner.temp }}/ripple/report/run-*/assets/*.png
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload comment summary
+        if: ${{ !cancelled() && steps.compare.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ripple-summary-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ripple/summary/summary.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Show tooling failure
+        if: ${{ failure() }}
+        run: |
+          echo '## Ripple · Check incomplete' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Ripple could not complete the workflow. See the failed step for details.' >> "$GITHUB_STEP_SUMMARY"

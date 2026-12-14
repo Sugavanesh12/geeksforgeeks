@@ -1,0 +1,124 @@
+import hashlib
+import io
+import json
+import sys
+import unittest
+import zipfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from publish import MARKER, decode_summary, publish
+
+
+def archive(data, name="summary.json"):
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as bundle:
+        bundle.writestr(name, json.dumps(data))
+    return buffer.getvalue()
+
+
+class PublisherTest(unittest.TestCase):
+    def setUp(self):
+        self.repository = "example/ripple"
+        self.sha = "a" * 40
+        self.summary = {"version":1, "pr":2, "head":self.sha,
+                        "bodyDigest":hashlib.sha256(b"intent").hexdigest(),
+                        "verdict":"review", "routes":4, "checked":4, "possible":1, "intended":0}
+        self.repo = {"id":17}
+        self.event = {"repository":self.repo, "workflow_run":{"id":41, "run_attempt":1}}
+        self.run = {"event":"pull_request", "workflow_id":5, "status":"completed", "conclusion":"success",
+                    "repository":self.repo, "head_repository":self.repo, "run_attempt":1,
+                    "head_sha":self.sha, "head_branch":"feature", "run_number":10, "pull_requests":[{"number":2}]}
+        self.pr = {"number":2, "state":"open", "body":"intent", "base":{"repo":self.repo},
+                   "head":{"repo":self.repo, "sha":self.sha, "ref":"feature"}}
+        self.artifacts = [{"name":"ripple-" + kind + "-1", "id":i, "expired":False, "size_in_bytes":256}
+                          for i, kind in [(101,"report"), (102,"summary")]]
+        self.comments = []
+        self.writes = []
+        self.newer = []
+
+    def api(self, _api, path, method="GET", data=None):
+        if method != "GET":
+            self.writes.append((path, method, data["body"]))
+            return
+        return {
+            "/actions/workflows/ripple.yml":{"id":5},
+            "/actions/runs/41":self.run,
+            "/pulls/2":self.pr,
+            "/actions/runs/41/artifacts?per_page=100":{"artifacts":self.artifacts},
+            f"/actions/workflows/ripple.yml/runs?event=pull_request&head_sha={self.sha}&per_page=100":
+                {"total_count":len(self.newer), "workflow_runs":self.newer},
+            "/issues/2/comments?per_page=100&page=1":self.comments,
+        }[path]
+
+    def publish(self):
+        publish(self.event, "https://example.test", self.repository, self.api,
+                lambda _, artifact: archive(self.summary) if artifact == 102 else self.fail("Wrong artifact"))
+
+    def test_creates_then_updates_only_the_bot_comment_with_both_links(self):
+        self.comments = [{"id":8,"body":MARKER+"\nSomeone else's text","user":{"login":"other"}}]
+        self.publish()
+        path, method, body = self.writes[-1]
+        self.assertEqual((path, method), ("/issues/2/comments", "POST"))
+        self.assertIn("/actions/runs/41)", body)
+        self.assertIn("/actions/runs/41/artifacts/101)", body)
+        self.comments += [{"id":9,"body":body,"user":{"login":"github-actions[bot]"}}]
+        self.publish()
+        self.assertEqual(len(self.writes), 1)
+        self.summary["verdict"] = "incomplete"
+        self.summary["checked"] = 3
+        self.publish()
+        path, method, body = self.writes[-1]
+        self.assertEqual((path, method), ("/issues/comments/9", "PATCH"))
+        self.assertIn("Check incomplete", body)
+
+    def test_skips_fork_stale_head_and_edited_description(self):
+        self.run["head_repository"] = {"id":18}
+        self.publish()
+        self.run["head_repository"] = self.repo
+        self.pr["head"]["sha"] = "b" * 40
+        self.publish()
+        self.pr["head"]["sha"] = self.sha
+        self.pr["body"] = "edited after this run"
+        self.publish()
+        self.assertEqual(self.writes, [])
+
+    def test_skips_older_run_on_same_head_and_canceled_run(self):
+        self.newer = [{**self.run, "run_number":11}]
+        self.publish()
+        self.newer.clear()
+        self.run["conclusion"] = "cancelled"
+        self.publish()
+        self.assertEqual(self.writes, [])
+
+    def test_tool_failure_with_no_artifacts_publishes_incomplete(self):
+        self.artifacts.clear()
+        self.run["conclusion"] = "failure"
+        self.publish()
+        self.assertIn("Check incomplete", self.writes[-1][2])
+        self.assertIn("Report artifact unavailable", self.writes[-1][2])
+
+    def test_malformed_summary_cannot_supply_comment_text(self):
+        self.summary["verdict"] = "<script>unsafe</script>"
+        with self.assertRaises(RuntimeError):
+            self.publish()
+        body = self.writes[-1][2]
+        self.assertIn("Check incomplete", body)
+        self.assertNotIn("unsafe", body)
+        self.assertIn("/actions/runs/41/artifacts/101)", body)
+
+    def test_rejects_zip_paths_markup_and_forged_totals(self):
+        for payload in [
+            archive(self.summary, "../summary.json"),
+            archive({**self.summary, "verdict":"<script>"}),
+            archive({**self.summary, "possible":True}),
+            archive({**self.summary, "checked":5}),
+            archive({**self.summary, "extra":"@someone"}),
+            b"x" * 65537,
+        ]:
+            with self.subTest(length=len(payload)), self.assertRaises(ValueError):
+                decode_summary(payload)
+
+
+if __name__ == "__main__":
+    unittest.main()

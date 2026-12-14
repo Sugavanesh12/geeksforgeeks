@@ -6,7 +6,7 @@ Ripple traces Angular changes to affected routes, compares those routes before a
 - Use mock data. Keep secrets and employer code, screens, and data out of the repository.
 - Ask before adding any dependency.
 - Keep work within the Angular demo, tracing, Playwright comparisons, CLI, report site, GitHub Action, and benchmark scope.
-- Record evidence and user corrections in [the evidence log](docs/EVIDENCE.md).
+- Update [the evidence log](docs/EVIDENCE.md) for every task before committing. Record verified results and user corrections. Use `Unavailable` when the model or reasoning effort cannot be verified.
 
 Done means the requested behavior is covered by tests, available checks pass, and actual results and any blocked or planned checks are recorded. Use `$ripple-verify` to verify changes.
 
