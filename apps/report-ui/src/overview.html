@@ -6,11 +6,18 @@
     <div class="revisions"><span>Base <code>{{ d.report.trace.base.slice(0, 7) }}</code></span>
       <span aria-hidden="true">→</span><span>Head <code>{{ d.report.trace.head.slice(0, 7) }}</code></span></div>
   }
-</div></header>
+</div>
+  <div class="import-bar">
+    <button type="button" [disabled]="busy()" aria-describedby="folder-help" (click)="picker.click()">Open report</button>
+    <input #picker type="file" webkitdirectory multiple hidden (change)="selectFolder(picker)">
+    <span id="folder-help">Extract the report ZIP, then select its folder.</span>
+  </div>
+</header>
 <main id="main" tabindex="-1">
   <div class="title-row"><h1>Report overview</h1>
-    @if (sample) {<span class="sample"><span aria-hidden="true">◉</span> Planted-bug sample</span>}
+    @if (sample()) {<span class="sample"><span aria-hidden="true">◉</span> Planted-bug sample</span>}
   </div>
+  @if (error() && data()) {<p class="import-error" role="alert">{{ error() }}</p>}
   @if (data(); as d) {
     <section class="verdict" [class.warning]="d.view.incomplete || d.view.unexpected > 0" aria-labelledby="verdict">
       <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -73,9 +80,9 @@
               @for (side of [{label:'Before', value:f.baseEvidence, crop:f.previews?.before}, {label:'After', value:f.headEvidence, crop:f.previews?.after}]; track side.label) {
                 <figure><figcaption>{{ side.label }}{{ side.crop ? ' · Detail' : '' }}</figcaption>
                   @if (f.signal === 'visual' && side.value) {
-                    @if (assetUrl(side.value, d.url); as src) {
+                    @if (d.source.asset(side.value); as src) {
                       <a [href]="src" [attr.aria-label]="'Open full image, ' + side.label.toLowerCase() + ' screenshot for ' + f.route">
-                        <img [src]="assetUrl(side.crop ?? null, d.url) ?? src" [alt]="side.label + (side.crop ? ' highlighted detail at ' : ' at ') + (f.checkpoint ?? f.route)">
+                        <img [src]="d.source.asset(side.crop ?? null) ?? src" [alt]="side.label + (side.crop ? ' highlighted detail at ' : ' at ') + (f.checkpoint ?? f.route)">
                         @if (side.crop) {<span class="open-image">Open full image <span aria-hidden="true">↗</span></span>}
                       </a>
                     } @else {<p>Image unavailable</p>}
@@ -83,23 +90,23 @@
                 </figure>
               }
             </div>
-            @if (assetUrl(f.diffImage, d.url); as diff) {<a class="diff" [href]="diff">View pixel difference <span aria-hidden="true">↗</span></a>}
+            @if (d.source.asset(f.diffImage); as diff) {<a class="diff" [href]="diff">View pixel difference <span aria-hidden="true">↗</span></a>}
             <div class="raw-evidence">
               @for (row of f.raw; track row.number) {
                 <div><b>Finding {{ row.number }}</b> · {{ row.finding.checkpoint ?? row.finding.route }}
                   @if (row.finding.signal === 'request') { · {{ row.finding.kind }} }
                   @if (row.finding.signal === 'visual' && !$first) {
                     · Repeated screenshot
-                    @if (assetUrl(row.finding.baseEvidence, d.url); as src) {<a [href]="src">Before</a>}
-                    @if (assetUrl(row.finding.headEvidence, d.url); as src) {<a [href]="src">After</a>}
-                    @if (assetUrl(row.finding.diffImage, d.url); as src) {<a [href]="src">Diff</a>}
+                    @if (d.source.asset(row.finding.baseEvidence); as src) {<a [href]="src">Before</a>}
+                    @if (d.source.asset(row.finding.headEvidence); as src) {<a [href]="src">After</a>}
+                    @if (d.source.asset(row.finding.diffImage); as src) {<a [href]="src">Diff</a>}
                   }
                 </div>
               }
             </div>
           </div></details>
         } @empty {<p class="panel-copy">{{ d.view.incomplete ? 'No differences recorded before the check stopped.' : 'No differences were recorded.' }}</p>}
-        <a class="raw-report" [href]="d.url.href">View raw report ({{ d.report.findings.length }} findings)</a>
+        <a class="raw-report" [href]="d.source.rawUrl">View raw report ({{ d.report.findings.length }} findings)</a>
       </section>
 
       <section class="panel" aria-labelledby="impact">

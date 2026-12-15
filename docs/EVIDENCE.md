@@ -4,6 +4,7 @@ Record observed results and feedback as work progresses. Use **planned** for che
 
 | Date | Stage | Task | Model | Reasoning effort | Why | Result | Commit | What I corrected |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-15 | Report import, PR counts and Pages | Open an extracted artifact locally, share counting rules and prepare the static site for deployment | GPT-6 (Codex) | Unavailable | Unavailable | Imported the actual PR #4 artifact offline on desktop and mobile. Four routes checked. Nine raw records group into three intended changes and three possible side effects. The publisher from main decoded and rendered the grouped v1 summary. Live Pages deployment **planned**. | Uncommitted | User requested a prominent Open report button with ZIP instructions, compatibility with the deployed publisher, a real PR #4 test and a file list before committing. |
 | 2026-12-12 | Setup | Check tools and create repository setup files | GPT-6 (Codex) | Unavailable | Establish project scope and verification before implementation | Node v24.16.0, npm 12.0.2, and Git 2.54.0.windows.1 available. GitHub connector confirmed push and admin permission. Shell Git remote check failed at DNS. Playwright MCP connection, lint, tests, build, and benchmark are planned. | Planned | No user corrections recorded. |
 | 2026-12-12 | Setup | Connect Playwright MCP | GPT-6 (Codex) | Unavailable | Verify browser tooling for later Ripple work | Enabled in Codex user configuration. A standalone MCP client initialized the server and verified that headless navigation produced the expected page heading. Loading the server in a fresh Codex chat remains to be verified. | Planned | No user corrections recorded. |
 | 2026-12-12 | Setup verification | Navigate, snapshot and close via the chat's Playwright MCP tools | Codex | Unavailable | Resolve the previous open chat verification | Navigation and close succeeded. The accessibility snapshot exposed the title Example Domain and contained no heading node. | Uncommitted | No user correction. |
@@ -22,7 +23,9 @@ Git history confirms implementation and merge SHAs. Prior evidence supplies the 
 
 Action checks ran from the repository root. `node --test packages/action/test/analyze.test.mjs`, `python -B -m unittest discover -s packages/action/test -p 'test_*.py'`, `npm.cmd test`, and `npm.cmd run build` exited 0. The adapter replayed `604fc1f` against `e8f0818` from a local PR event fixture. The invalid event probe exited 1 as expected. The publisher tests used GitHub API fixtures and did not post a live comment.
 
-The [first hosted replay](https://github.com/Sugavanesh12/geeksforgeeks/actions/runs/49289354858) on `e7b7033` completed the workflow and uploaded an incomplete report. The report showed that neither build started because the booking recipe looked for npm's CLI at the wrong location on Linux. The workflow now resolves the installed npm CLI and passes its path to the recipe. Hosted replay verification is pending for the follow-up commit.
+The [first hosted replay](https://github.com/Sugavanesh12/geeksforgeeks/actions/runs/49289354858) on `e7b7033` uploaded an incomplete report because the booking recipe looked for npm's CLI at the wrong location on Linux. Commit `8cb79c0` passes the installed npm CLI path to the recipe. The [hosted retry](https://github.com/Sugavanesh12/geeksforgeeks/actions/runs/49289877359) checked four of four routes, found zero differences, and uploaded the report and screenshots.
+
+[PR #3](https://github.com/Sugavanesh12/geeksforgeeks/pull/3) merged into `main` at `1b2d6ff`. From the repository root, `npm.cmd test` passed 43 Node and four Angular tests. `npm.cmd run test:flows` passed 10 booking browser tests, `npm.cmd run test:report` passed eight Overview browser tests, and the two Action test commands above passed four adapter and six publisher tests. `npm.cmd run test:capture` passed four entries. The identical-build control found zero differences, the planted step 4 regression was flagged, and both reports passed schema validation. `npm.cmd run build` built both apps. All commands exited 0.
 
 ### Planning verification, 12 December 2026
 
@@ -202,3 +205,22 @@ Verification from the repository root on `codex/report-overview`:
 | `npm.cmd run build` | 0 | Production builds for booking and report UI passed. |
 | PowerShell `Test-Json` with `docs/architecture/report.schema.json` | 0 | The refreshed bundled report validates. |
 | Lint and full 15-case benchmark | Planned | No runnable entry points. |
+
+## Extracted report and Pages verification, 15 December 2026
+
+Checks ran from the repository root on `codex/report-import-pages`, based on `1b2d6ff`. The [PR #4 report artifact](https://github.com/Sugavanesh12/geeksforgeeks/actions/runs/49337901920/artifacts/16782535622) contains the planted total change at `169548e`. Desktop and mobile Chromium both imported its extracted outer folder offline. The historical comment counted five possible and four intended raw records. The updated summary counts three distinct changes in each category and retains all nine evidence records. Replay loads the adapter from the PR base, so a PR introducing this change still uses the previous counts.
+
+| Check | Exit | Observed result |
+| --- | --- | --- |
+| `npm.cmd test` | 0 on retry | 43 Node and four Angular tests passed. The initial sandboxed run could not write the temporary Git fixture config on Windows. |
+| `node --test packages/action/test/analyze.test.mjs` and `python -m unittest discover -s packages/action/test` | 0 each | Four adapter and six publisher tests passed. A separate compatibility check fed the new PR #4 summary through the decoder and renderer from `origin/main`. |
+| `npm.cmd run test:report` with `RIPPLE_IMPORT_FOLDER=test-results/pr4-import` | 0 on retry | All 12 desktop and mobile tests passed. Initial invalid-folder probes reported a missing PNG before an unsafe path. The importer now checks all path references before opening images. |
+| `npm.cmd run test:flows` | 0 | All 10 booking flows passed. |
+| `npm.cmd run build` | 0 | Both apps built. A loopback Chromium check loaded the production sample, images and import control under `/geeksforgeeks/`. |
+| `npm.cmd run test:capture` | 0 | Four test entries passed. Identical builds had zero differences. The shared fare regression on step 4 was flagged with step 2 intent. |
+| Workflow validation | 0 | Parsed all three workflow YAML files and checked every action reference for a full SHA. Verified the four release tags, commit dates and Node 24 manifests against upstream. |
+| Live Pages deployment, lint and 15-case benchmark | **planned** | Deployment runs after a push to main with GitHub Actions selected as the Pages source. Lint and full benchmark commands are absent. |
+
+Verified upstream releases (all more than 14 days old on 15 December 2026): [checkout v7.0.1, 20 July](https://github.com/actions/checkout/releases/tag/v7.0.1), [setup-node v7.1.0, 8 October](https://github.com/actions/setup-node/releases/tag/v7.1.0), [upload-artifact v7.0.2, 7 October](https://github.com/actions/upload-artifact/releases/tag/v7.0.2), and [deploy-pages v5.0.1, 1 September](https://github.com/actions/deploy-pages/releases/tag/v5.0.1).
+
+Before publication, GitHub confirmed the canonical repository name as `Sugavanesh12/geeksforgeeks`. From the repository root, `node node_modules/@angular/cli/bin/ng.js build report-ui --base-href /geeksforgeeks/` exited 0. A separate assertion verified the generated base URL, the push-to-main trigger, empty workflow-level permissions, build-only contents read access, and deploy-only Pages and OIDC write access.

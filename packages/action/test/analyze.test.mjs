@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import {visualEvidenceIds} from '../../contracts/src/report-summary.ts';
 import { test } from 'node:test';
 import { digest, pullRequest, summarize } from '../src/analyze.mjs';
 
@@ -14,8 +15,10 @@ test('PR text is preserved as data, and changes to the description have distinct
   assert.throws(() => pullRequest({pull_request:{...pr, head:{sha:'HEAD'}}}));
 });
 
-test('real reports distinguish findings and incomplete runs from invalid reports', () => {
-  assert.deepEqual(summarize(sample()), { verdict:'review', routes:4, checked:4, possible:5, intended:4 });
+test('real reports distinguish findings and incomplete runs from invalid reports', async () => {
+  const ids = await visualEvidenceIds(sample(), path => readFileSync('apps/report-ui/public/shared-state/' + path));
+  assert.deepEqual(summarize(sample(), ids), { verdict:'review', routes:4, checked:4, possible:3, intended:3 });
+  assert.deepEqual(summarize(sample()), { verdict:'review', routes:4, checked:4, possible:4, intended:3 });
   assert.deepEqual(summarize(partial()), { verdict:'incomplete', routes:1, checked:0, possible:1, intended:0 });
   const report = sample();
   report.captures.head.coverage[0].status = 'not checked';

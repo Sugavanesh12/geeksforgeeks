@@ -1,6 +1,6 @@
 import contract from '../../../docs/architecture/report.schema.json';
-import type {ReportV1} from './report';
-import {assetUrl} from './report';
+import {assetUrl, type ReportV1} from './report';
+import {safeAsset} from '../../../packages/contracts/src/report-summary.ts';
 
 // Interpret the keywords used in the bundled v1 contract, including nested capture records.
 interface Schema {
@@ -42,6 +42,10 @@ export async function loadReport(url: URL): Promise<ReportV1> {
   const response = await fetch(url, { redirect: 'error' });
   if (!response.ok) throw Error('The report file could not be opened.');
   const data: unknown = await response.json();
+  return validateReport(data);
+}
+
+function validateReport(data: unknown): ReportV1 {
   if (!matches(data, contract.$defs.report)) throw Error('The file does not match the Ripple v1 report format.');
   const report = data as ReportV1;
   if (new Set(report.trace.routes.map(r => r.route)).size !== report.trace.routes.length) {
@@ -50,33 +54,70 @@ export async function loadReport(url: URL): Promise<ReportV1> {
   return report;
 }
 
-// Compare full PNG bytes only for candidates that could repeat a visual finding.
-// Missing assets and unexpected server responses receive no identity.
-export async function visualEvidenceIds(report: ReportV1, url: URL) {
-  const candidates = Map.groupBy(report.findings.filter(f => f.signal === 'visual'),
-    f => JSON.stringify([f.route, f.classification, f.kind, f.detail, f.changedPixels]));
-  const paths = new Set<string>();
-  for (const group of candidates.values()) {
-    if (group.length < 2) continue;
-    for (const f of group) for (const path of [f.baseEvidence, f.headEvidence]) if (path) paths.add(path);
+export interface ReportSource {
+  report: ReportV1;
+  rawUrl: string;
+  asset: (path: string | null) => string | null;
+  read: (path: string) => Promise<Uint8Array>;
+  close: () => void;
+}
+
+export async function hostedReport(url: URL): Promise<ReportSource> {
+  const report = await loadReport(url);
+  return {report, rawUrl: url.href, close() {},
+    asset: path => assetUrl(path, url),
+    read: async path => {
+      const response = await fetch(new URL(path, url), {redirect: 'error'});
+      if (!response.ok) throw Error('Image unavailable');
+      return new Uint8Array(await response.arrayBuffer());
+    }};
+}
+
+export async function folderReport(files: File[]): Promise<ReportSource> {
+  const reports = files.filter(file => file.name === 'report.json');
+  if (!reports.length) throw Error('No report.json found. Select the extracted report folder.');
+  if (reports.length > 1) throw Error('Multiple reports found. Select the folder for one run.');
+  const document = reports[0];
+  const prefix = document.webkitRelativePath.slice(0, -document.name.length);
+  const limit = 64 * 1024 * 1024;
+  if (document.size > limit) throw Error('Report exceeds the 64 MiB artifact limit.');
+  const report = validateReport(JSON.parse(await document.text()));
+  const references = new Set<string>();
+  for (const side of Object.values(report.captures)) {
+    for (const point of side.checkpoints) references.add(point.screenshot);
   }
-  const ids = new Map<string, number>();
-  const images = new Map<number, {bytes:Uint8Array; id:number}[]>();
-  for (const path of paths) {
-    const src = assetUrl(path, url);
-    if (!src) continue;
-    try {
-      const response = await fetch(src, {redirect:'error'});
-      if (!response.ok) continue;
-      const bytes = new Uint8Array(await response.arrayBuffer());
-      if (![137,80,78,71,13,10,26,10].every((n,i) => bytes[i] === n)) continue;
-      const bucket = images.get(bytes.length) ?? [];
-      const match = bucket.find(other => bytes.every((n,i) => n === other.bytes[i]));
-      const id = match?.id ?? ids.size;
-      if (!match) bucket.push({bytes, id});
-      images.set(bytes.length, bucket);
-      ids.set(path, id);
-    } catch { /* Leave unverifiable screenshots as separate findings. */ }
+  for (const finding of report.findings) {
+    const paths = [finding.diffImage, finding.previews?.before, finding.previews?.after];
+    if (finding.signal === 'visual') paths.push(finding.baseEvidence, finding.headEvidence);
+    for (const path of paths) if (path != null) references.add(path);
   }
-  return ids;
+  if ([...references].some(path => !safeAsset(path))) throw Error('The report contains an unsafe image path.');
+  const selected = new Map(files.map(file => [file.webkitRelativePath, file]));
+  const images = new Map<string, File>();
+  let size = document.size;
+  for (const path of references) {
+    const file = selected.get(prefix + path);
+    if (!file) throw Error('Missing image: ' + path + '. Extract the entire report ZIP.');
+    size += file.size;
+    if (size > limit) throw Error('Report exceeds the 64 MiB artifact limit.');
+    const header = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+    if (![137,80,78,71,13,10,26,10].every((n,i) => header[i] === n)) throw Error('Invalid PNG: ' + path);
+    images.set(path, file);
+  }
+  const urls = new Map<string,string>();
+  const rawUrl = URL.createObjectURL(document.slice(0, document.size, 'application/json'));
+  return {report, rawUrl,
+    read: async path => new Uint8Array(await images.get(path)!.arrayBuffer()),
+    asset: path => {
+      if (!path || !images.has(path)) return null;
+      if (!urls.has(path)) {
+        const file = images.get(path)!;
+        urls.set(path, URL.createObjectURL(file.slice(0, file.size, 'image/png')));
+      }
+      return urls.get(path)!;
+    },
+    close() {
+      URL.revokeObjectURL(rawUrl);
+      for (const url of urls.values()) URL.revokeObjectURL(url);
+    }};
 }
