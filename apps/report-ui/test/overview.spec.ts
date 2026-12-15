@@ -1,6 +1,7 @@
 import {test, expect} from '@playwright/test';
 import axe from 'axe-core';
-import {readFileSync, mkdirSync} from 'node:fs';
+import {readFileSync, mkdirSync, writeFileSync} from 'node:fs';
+import {join, resolve} from 'node:path';
 import type {ReportV1} from '../src/report';
 
 function plant(): ReportV1 {
@@ -120,4 +121,58 @@ test('rejects unsupported and malformed reports without showing a clear verdict'
   }}));
   await page.goto('/?report=malformed.json');
   await expect(page.getByRole('alert')).toContainText('Ripple v1 report format');
+});
+
+test('opens the extracted planted report offline and preserves all raw records', async ({page, context}) => {
+  const folder = resolve(process.env.RIPPLE_IMPORT_FOLDER ?? 'apps/report-ui/public/shared-state');
+  await page.goto('/');
+  const button = page.getByRole('button', {name:'Open report'});
+  await expect(button).toBeEnabled();
+  await expect(button).toHaveAccessibleDescription('Extract the report ZIP, then select its folder.');
+  await context.setOffline(true);
+  const chooser = page.waitForEvent('filechooser');
+  await button.click();
+  await (await chooser).setFiles(folder);
+  await expect(page.getByText('Planted-bug sample')).toHaveCount(0);
+  await expect(page.locator('.totals')).toContainText('6 changes');
+  await expect(page.locator('.screen-changes')).toHaveText('3 changes on step 4');
+  await expect(page.locator('.metric strong')).toHaveText(['4','4','0','0']);
+  const raw = page.getByRole('link', {name:'View raw report (9 findings)'});
+  await expect(raw).toHaveAttribute('href', /^blob:/);
+  const report = await raw.evaluate(async a => (await fetch((a as HTMLAnchorElement).href)).json());
+  await expect(page.locator('.revisions')).toContainText(report.trace.head.slice(0,7));
+  for (const img of await page.getByRole('img').all()) {
+    await expect(img).toHaveAttribute('src', /^blob:/);
+    await expect.poll(() => img.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+});
+
+test('invalid folder selections explain the error and preserve the current report', async ({page}, info) => {
+  const dir = info.outputPath('folder');
+  mkdirSync(dir, {recursive:true});
+  writeFileSync(join(dir, 'readme.txt'), '');
+  await page.goto('/');
+  await expect(page.getByRole('button', {name:'Open report'})).toBeEnabled();
+  const pick = async (reason: string) => {
+    await page.locator('input[type=file]').setInputFiles(dir);
+    await expect(page.getByRole('alert')).toContainText(reason);
+    await expect(page.getByText('Planted-bug sample')).toBeVisible();
+  };
+  await pick('No report.json');
+  const json = join(dir, 'report.json');
+  writeFileSync(json, '{');
+  await pick('invalid JSON');
+  writeFileSync(json, '{}');
+  await pick('Ripple v1 report format');
+  const report = plant();
+  writeFileSync(json, JSON.stringify(report));
+  await pick('Missing image');
+  report.captures.base.checkpoints.length = 0;
+  report.captures.head.checkpoints.length = 0;
+  report.findings[0].baseEvidence = '../outside.png';
+  writeFileSync(json, JSON.stringify(report));
+  await pick('unsafe image path');
+  mkdirSync(join(dir, 'another'));
+  writeFileSync(join(dir, 'another/report.json'), '{}');
+  await pick('Multiple reports');
 });

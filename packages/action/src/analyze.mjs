@@ -1,3 +1,4 @@
+import {reportSummary, visualEvidenceIds} from '../../contracts/src/report-summary.ts';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, writeFile, appendFile, readdir, lstat } from 'node:fs/promises';
@@ -16,37 +17,30 @@ export function pullRequest(event) {
   return pr;
 }
 
-export function summarize(report) {
+export function summarize(report, imageIds = new Map()) {
   const {trace, captures, findings, verdict} = report;
   if (report.schemaVersion !== 1 || !['clear', 'review', 'incomplete'].includes(verdict) ||
       !Array.isArray(trace?.routes) || !Array.isArray(findings) || !Array.isArray(report.diagnostics)) {
     throw new Error('Invalid Ripple report');
   }
   const sides = ['base', 'head'];
-  const errors = sides.map(side => {
+  if (trace.routes.some(route => !['base', 'head', 'both'].includes(route.existsOn))) {
+    throw new Error('Invalid route presence');
+  }
+  for (const side of sides) {
     const capture = captures[side];
     if (capture.side !== side || capture.revision !== trace[side] ||
         !['complete', 'incomplete'].includes(capture.status) ||
         !Array.isArray(capture.coverage) || !Array.isArray(capture.errors)) {
       throw new Error('Invalid Ripple capture');
     }
-    return capture.status === 'incomplete' || capture.errors.length > 0 ||
-      capture.coverage.some(row => row.status !== 'passed');
-  }).some(Boolean);
-  const routes = trace.routes.length;
-  const checked = trace.routes.filter(route => {
-    const present = sides.filter(side => route.existsOn === side || route.existsOn === 'both');
-    if (!present.length) throw new Error('Invalid route presence');
-    return present.every(side => {
-      const rows = captures[side].coverage.filter(row => row.route === route.route);
-      return rows.length === 1 && rows[0].status === 'passed';
-    });
-  }).length;
-  const possible = findings.filter(f => f.classification === 'possible-side-effect').length;
-  const intended = findings.filter(f => f.classification === 'intended').length;
-  if (intended + possible !== findings.length) throw new Error('Invalid finding classification');
-  const incomplete = verdict === 'incomplete' || errors || checked !== routes || report.diagnostics.length > 0;
-  return { verdict: incomplete ? 'incomplete' : possible ? 'review' : 'clear', routes, checked, possible, intended };
+  }
+  if (findings.some(f => !['intended', 'possible-side-effect'].includes(f.classification))) {
+    throw new Error('Invalid finding classification');
+  }
+  const {incomplete, affected, checked, unexpected, intended} = reportSummary(report, imageIds);
+  return {verdict: incomplete ? 'incomplete' : unexpected.length ? 'review' : 'clear',
+    routes: affected, checked, possible: unexpected.length, intended: intended.length};
 }
 
 async function verifyArtifact(reportPath) {
@@ -79,8 +73,9 @@ async function main() {
   const {runBooking} = await import(pathToFileURL(join(repo, 'packages/runner/src/booking-run.ts')));
   const result = await runBooking(repo, trace({repo, baseSha, headSha:pr.head.sha}),
     Buffer.byteLength(pr.body ?? '') <= 65536 ? pr.body ?? '' : '', join(out, 'report'));
-  const counts = summarize(result.report);
   await verifyArtifact(result.path);
+  const imageIds = await visualEvidenceIds(result.report, path => readFile(join(dirname(result.path), path)));
+  const counts = summarize(result.report, imageIds);
   await mkdir(join(out, 'summary'), {recursive:true});
   await writeFile(join(out, 'summary', 'summary.json'), JSON.stringify({
     version:1, pr:pr.number, head:pr.head.sha, bodyDigest:digest(pr.body), ...counts

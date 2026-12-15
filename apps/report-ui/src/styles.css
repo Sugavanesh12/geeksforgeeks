@@ -19,7 +19,7 @@ a:focus-visible,summary:focus-visible {outline: 3px solid #ffe196; outline-offse
 .skip {position: absolute; left: 1rem; top: -5rem; padding: .8rem; background: var(--surface); z-index: 2}
 .skip:focus {top: .5rem}
 .mast,.verdict {background: linear-gradient(112deg, #4338CA, #7E22CE)}
-.bar,main {width: min(1192px, calc(100% - 80px)); margin-inline: auto}
+.bar,.import-bar,main {width: min(1192px, calc(100% - 80px)); margin-inline: auto}
 .bar {display: flex; align-items: center; min-height: 62px; gap: 18px; color: white}
 .brand {display: flex; align-items: center; gap: 11px; font-size: 1.45rem; font-weight: 680; letter-spacing: -.055em}
 .brandmark,.brandmark::before,.brandmark::after {border: 2px solid white; border-radius: 50%}
@@ -142,12 +142,12 @@ details ul {padding-right: 20px}
 .witness .path {margin:8px 0}
 .witness .revision-note {margin-bottom:8px}
 @media (max-width: 850px) {
-  .bar,main {width: calc(100% - 40px)}
+  .bar,.import-bar,main {width: calc(100% - 40px)}
   .columns {grid-template-columns: 1fr 0.8fr}
   .panel-head,.finding,.route-block,.panel-copy {padding-inline: 16px}
 }
 @media (max-width: 680px) {
-  .bar,main {width: calc(100% - 32px)}
+  .bar,.import-bar,main {width: calc(100% - 32px)}
   .bar {min-height: 52px; flex-wrap: wrap; column-gap: 12px; row-gap: 5px; padding-block: 9px}
   .revisions {width: 100%; margin: 0; gap: 8px; font-size: .74rem}
   main {padding-block: 23px}
@@ -163,3 +163,8 @@ details ul {padding-right: 20px}
   .evidence {gap: 8px}
   .panel-head {padding-block: 14px}
 }
+
+.import-bar { padding-block: .5rem 1rem; display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; color: white; }
+.import-bar button { background: white; color: #25185b; font: inherit; font-weight: 700; border: 0; border-radius: .5rem; padding: .65rem 1rem; cursor: pointer; }
+.import-bar button:focus-visible { outline: 3px solid #ffcc66; outline-offset: 3px; }
+.import-error { border-left: .25rem solid #ffcc66; padding: .75rem; }
