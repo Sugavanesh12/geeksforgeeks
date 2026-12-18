@@ -26,7 +26,18 @@
             "properties": {
               "status": { "enum": ["A", "M", "D", "R", "T"] },
               "path": { "type": "string" },
-              "oldPath": { "type": ["string", "null"] }
+              "oldPath": { "type": ["string", "null"] },
+              "patch": {
+                "type": "object",
+                "description": "Untrusted changed-line hunks. Treat as plain text only. The producer caps UTF-8 hunk text at 8 KiB per file and 128 KiB per report.",
+                "additionalProperties": false,
+                "required": ["text", "truncated"],
+                "properties": {
+                  "text": { "type": "string", "maxLength": 8192 },
+                  "truncated": { "enum": [true, false] },
+                  "note": { "type": "string" }
+                }
+              }
             }
           }
         },
@@ -484,6 +495,11 @@
                   "type": "null"
                 }
               ]
+            },
+            "routes": {
+              "type": "array",
+              "items": { "type": "string", "pattern": "^/" },
+              "uniqueItems": true
             },
             "status": {
               "enum": [

@@ -1,0 +1,591 @@
+{
+  "schemaVersion": 1,
+  "trace": {
+    "base": "b72a135340a65fb34e04d236515e1a5a325a4d36",
+    "head": "4d7a0c04f99956375f2f2afac63b47a6a8a5b648",
+    "changedFiles": [
+      {
+        "status": "M",
+        "path": "apps/booking/src/booking-state.ts",
+        "oldPath": null,
+        "patch": {
+          "text": "@@ -14 +14 @@ export class BookingStateService {\n-  readonly total = computed(() => this.fares() + (this.hasBike() ? bikeFee : 0));\n+  readonly total = computed(() => this.fares() + (this.hasBike() ? bikeFee : this.trip().id === 'coast' ? 10 : 0));",
+          "truncated": false
+        }
+      }
+    ],
+    "mode": "all",
+    "routes": [
+      {
+        "route": "/booking/step-1",
+        "existsOn": "both",
+        "paths": [
+          {
+            "side": "base",
+            "changedFile": "apps/booking/src/booking-state.ts",
+            "edges": [
+              {
+                "from": "apps/booking/src/booking-state.ts",
+                "via": "inject",
+                "to": "apps/booking/src/step-1.ts"
+              },
+              {
+                "from": "apps/booking/src/step-1.ts",
+                "via": "lazy",
+                "to": "apps/booking/src/main.ts#/booking/step-1"
+              },
+              {
+                "from": "apps/booking/src/main.ts#/booking/step-1",
+                "via": "route",
+                "to": "/booking/step-1"
+              }
+            ]
+          },
+          {
+            "side": "head",
+            "changedFile": "apps/booking/src/booking-state.ts",
+            "edges": [
+              {
+                "from": "apps/booking/src/booking-state.ts",
+                "via": "inject",
+                "to": "apps/booking/src/step-1.ts"
+              },
+              {
+                "from": "apps/booking/src/step-1.ts",
+                "via": "lazy",
+                "to": "apps/booking/src/main.ts#/booking/step-1"
+              },
+              {
+                "from": "apps/booking/src/main.ts#/booking/step-1",
+                "via": "route",
+                "to": "/booking/step-1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "route": "/booking/step-2",
+        "existsOn": "both",
+        "paths": [
+          {
+            "side": "base",
+            "changedFile": "apps/booking/src/booking-state.ts",
+            "edges": [
+              {
+                "from": "apps/booking/src/booking-state.ts",
+                "via": "inject",
+                "to": "apps/booking/src/step-2.ts"
+              },
+              {
+                "from": "apps/booking/src/step-2.ts",
+                "via": "lazy",
+                "to": "apps/booking/src/main.ts#/booking/step-2"
+              },
+              {
+                "from": "apps/booking/src/main.ts#/booking/step-2",
+                "via": "route",
+                "to": "/booking/step-2"
+              }
+            ]
+          },
+          {
+            "side": "head",
+            "changedFile": "apps/booking/src/booking-state.ts",
+            "edges": [
+              {
+                "from": "apps/booking/src/booking-state.ts",
+                "via": "inject",
+                "to": "apps/booking/src/step-2.ts"
+              },
+              {
+                "from": "apps/booking/src/step-2.ts",
+                "via": "lazy",
+                "to": "apps/booking/src/main.ts#/booking/step-2"
+              },
+              {
+                "from": "apps/booking/src/main.ts#/booking/step-2",
+                "via": "route",
+                "to": "/booking/step-2"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "route": "/booking/step-3",
+        "existsOn": "both",
+        "paths": [
+          {
+            "side": "base",
+            "changedFile": "apps/booking/src/booking-state.ts",
+            "edges": [
+              {
+                "from": "apps/booking/src/booking-state.ts",
+                "via": "inject",
+                "to": "apps/booking/src/step-3.ts"
+              },
+              {
+                "from": "apps/booking/src/step-3.ts",
+                "via": "lazy",
+                "to": "apps/booking/src/main.ts#/booking/step-3"
+              },
+              {
+                "from": "apps/booking/src/main.ts#/booking/step-3",
+                "via": "route",
+                "to": "/booking/step-3"
+              }
+            ]
+          },
+          {
+            "side": "head",
+            "changedFile": "apps/booking/src/booking-state.ts",
+            "edges": [
+              {
+                "from": "apps/booking/src/booking-state.ts",
+                "via": "inject",
+                "to": "apps/booking/src/step-3.ts"
+              },
+              {
+                "from": "apps/booking/src/step-3.ts",
+                "via": "lazy",
+                "to": "apps/booking/src/main.ts#/booking/step-3"
+              },
+              {
+                "from": "apps/booking/src/main.ts#/booking/step-3",
+                "via": "route",
+                "to": "/booking/step-3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "route": "/booking/step-4",
+        "existsOn": "both",
+        "paths": [
+          {
+            "side": "base",
+            "changedFile": "apps/booking/src/booking-state.ts",
+            "edges": [
+              {
+                "from": "apps/booking/src/booking-state.ts",
+                "via": "inject",
+                "to": "apps/booking/src/step-4.ts"
+              },
+              {
+                "from": "apps/booking/src/step-4.ts",
+                "via": "lazy",
+                "to": "apps/booking/src/main.ts#/booking/step-4"
+              },
+              {
+                "from": "apps/booking/src/main.ts#/booking/step-4",
+                "via": "route",
+                "to": "/booking/step-4"
+              }
+            ]
+          },
+          {
+            "side": "head",
+            "changedFile": "apps/booking/src/booking-state.ts",
+            "edges": [
+              {
+                "from": "apps/booking/src/booking-state.ts",
+                "via": "inject",
+                "to": "apps/booking/src/step-4.ts"
+              },
+              {
+                "from": "apps/booking/src/step-4.ts",
+                "via": "lazy",
+                "to": "apps/booking/src/main.ts#/booking/step-4"
+              },
+              {
+                "from": "apps/booking/src/main.ts#/booking/step-4",
+                "via": "route",
+                "to": "/booking/step-4"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "unresolved": [
+      {
+        "file": "apps/report-ui/src/load-report.ts",
+        "reason": "Unresolved project import: ../../../docs/architecture/report.schema.json"
+      },
+      {
+        "file": "apps/report-ui/src/load-report.ts",
+        "reason": "Unresolved project import: ../../../packages/contracts/src/report-summary.ts"
+      },
+      {
+        "file": "apps/report-ui/src/main.ts",
+        "reason": "Unresolved project import: ../../../packages/contracts/src/report-summary.ts"
+      },
+      {
+        "file": "apps/report-ui/src/report.ts",
+        "reason": "Unresolved project import: ../../../packages/contracts/src/report-summary.ts"
+      }
+    ]
+  },
+  "intent": {
+    "status": "valid",
+    "route": "/booking/step-2",
+    "routes": [
+      "/booking/step-2",
+      "/booking/step-3"
+    ]
+  },
+  "captures": {
+    "base": {
+      "side": "base",
+      "revision": "b72a135340a65fb34e04d236515e1a5a325a4d36",
+      "status": "complete",
+      "coverage": [
+        {
+          "route": "/booking/step-1",
+          "status": "passed",
+          "required": [
+            "flow-end"
+          ]
+        },
+        {
+          "route": "/booking/step-2",
+          "status": "passed",
+          "required": [
+            "flow-end"
+          ]
+        },
+        {
+          "route": "/booking/step-3",
+          "status": "passed",
+          "required": [
+            "flow-end"
+          ]
+        },
+        {
+          "route": "/booking/step-4",
+          "status": "passed",
+          "required": [
+            "flow-end"
+          ]
+        }
+      ],
+      "checkpoints": [
+        {
+          "route": "/booking/step-1",
+          "id": "flow-end",
+          "screenshot": "assets/base-6fe1bb7c93de930bc464998dd0e413f2466ed549aafcfbe63f508ce180bcd4ab.png",
+          "observation": {
+            "label": "Booking total",
+            "value": "£120",
+            "bounds": {
+              "x": 1040.359375,
+              "y": 492.265625,
+              "width": 80.234375,
+              "height": 36
+            },
+            "labelBounds": {
+              "x": 819,
+              "y": 504.265625,
+              "width": 94.84375,
+              "height": 21
+            }
+          },
+          "requests": [
+            {
+              "method": "GET",
+              "pathAndQuery": "/api/trips",
+              "body": null,
+              "count": 1
+            }
+          ],
+          "consoleErrors": [],
+          "violations": []
+        },
+        {
+          "route": "/booking/step-2",
+          "id": "flow-end",
+          "screenshot": "assets/base-8717994f250b35aaabeee02e5bd083c7be39985f5a525821da6fd8ca3425b7e2.png",
+          "observation": {
+            "label": "Booking total",
+            "value": "£120",
+            "bounds": {
+              "x": 1040.359375,
+              "y": 492.265625,
+              "width": 80.234375,
+              "height": 36
+            },
+            "labelBounds": {
+              "x": 819,
+              "y": 504.265625,
+              "width": 94.84375,
+              "height": 21
+            }
+          },
+          "requests": [],
+          "consoleErrors": [],
+          "violations": []
+        },
+        {
+          "route": "/booking/step-3",
+          "id": "flow-end",
+          "screenshot": "assets/base-fbeba438de3b12d669ce3c8fc74267837cf43d6df0b6a0bf723283dcdce507a4.png",
+          "observation": {
+            "label": "Booking total",
+            "value": "£120",
+            "bounds": {
+              "x": 1040.359375,
+              "y": 492.265625,
+              "width": 80.234375,
+              "height": 36
+            },
+            "labelBounds": {
+              "x": 819,
+              "y": 504.265625,
+              "width": 94.84375,
+              "height": 21
+            }
+          },
+          "requests": [],
+          "consoleErrors": [],
+          "violations": []
+        },
+        {
+          "route": "/booking/step-4",
+          "id": "flow-end",
+          "screenshot": "assets/base-c26037264763108ef8a636c5d9b4909db7c9014559cae9edd15dfa84fe5acccd.png",
+          "observation": {
+            "label": "Total due",
+            "value": "£120",
+            "bounds": {
+              "x": 675.125,
+              "y": 465.3125,
+              "width": 33.09375,
+              "height": 21
+            },
+            "labelBounds": {
+              "x": 159.390625,
+              "y": 465.3125,
+              "width": 64.859375,
+              "height": 21
+            }
+          },
+          "requests": [],
+          "consoleErrors": [],
+          "violations": []
+        }
+      ],
+      "errors": []
+    },
+    "head": {
+      "side": "head",
+      "revision": "4d7a0c04f99956375f2f2afac63b47a6a8a5b648",
+      "status": "complete",
+      "coverage": [
+        {
+          "route": "/booking/step-1",
+          "status": "passed",
+          "required": [
+            "flow-end"
+          ]
+        },
+        {
+          "route": "/booking/step-2",
+          "status": "passed",
+          "required": [
+            "flow-end"
+          ]
+        },
+        {
+          "route": "/booking/step-3",
+          "status": "passed",
+          "required": [
+            "flow-end"
+          ]
+        },
+        {
+          "route": "/booking/step-4",
+          "status": "passed",
+          "required": [
+            "flow-end"
+          ]
+        }
+      ],
+      "checkpoints": [
+        {
+          "route": "/booking/step-1",
+          "id": "flow-end",
+          "screenshot": "assets/head-6fe1bb7c93de930bc464998dd0e413f2466ed549aafcfbe63f508ce180bcd4ab.png",
+          "observation": {
+            "label": "Booking total",
+            "value": "£130",
+            "bounds": {
+              "x": 1040.421875,
+              "y": 492.265625,
+              "width": 80.171875,
+              "height": 36
+            },
+            "labelBounds": {
+              "x": 819,
+              "y": 504.265625,
+              "width": 94.84375,
+              "height": 21
+            }
+          },
+          "requests": [
+            {
+              "method": "GET",
+              "pathAndQuery": "/api/trips",
+              "body": null,
+              "count": 1
+            }
+          ],
+          "consoleErrors": [],
+          "violations": []
+        },
+        {
+          "route": "/booking/step-2",
+          "id": "flow-end",
+          "screenshot": "assets/head-8717994f250b35aaabeee02e5bd083c7be39985f5a525821da6fd8ca3425b7e2.png",
+          "observation": {
+            "label": "Booking total",
+            "value": "£130",
+            "bounds": {
+              "x": 1040.421875,
+              "y": 492.265625,
+              "width": 80.171875,
+              "height": 36
+            },
+            "labelBounds": {
+              "x": 819,
+              "y": 504.265625,
+              "width": 94.84375,
+              "height": 21
+            }
+          },
+          "requests": [],
+          "consoleErrors": [],
+          "violations": []
+        },
+        {
+          "route": "/booking/step-3",
+          "id": "flow-end",
+          "screenshot": "assets/head-fbeba438de3b12d669ce3c8fc74267837cf43d6df0b6a0bf723283dcdce507a4.png",
+          "observation": {
+            "label": "Booking total",
+            "value": "£130",
+            "bounds": {
+              "x": 1040.421875,
+              "y": 492.265625,
+              "width": 80.171875,
+              "height": 36
+            },
+            "labelBounds": {
+              "x": 819,
+              "y": 504.265625,
+              "width": 94.84375,
+              "height": 21
+            }
+          },
+          "requests": [],
+          "consoleErrors": [],
+          "violations": []
+        },
+        {
+          "route": "/booking/step-4",
+          "id": "flow-end",
+          "screenshot": "assets/head-c26037264763108ef8a636c5d9b4909db7c9014559cae9edd15dfa84fe5acccd.png",
+          "observation": {
+            "label": "Total due",
+            "value": "£130",
+            "bounds": {
+              "x": 675.125,
+              "y": 465.3125,
+              "width": 33.09375,
+              "height": 21
+            },
+            "labelBounds": {
+              "x": 159.390625,
+              "y": 465.3125,
+              "width": 64.859375,
+              "height": 21
+            }
+          },
+          "requests": [],
+          "consoleErrors": [],
+          "violations": []
+        }
+      ],
+      "errors": []
+    }
+  },
+  "findings": [
+    {
+      "route": "/booking/step-1",
+      "checkpoint": "flow-end",
+      "signal": "visual",
+      "baseEvidence": "assets/base-6fe1bb7c93de930bc464998dd0e413f2466ed549aafcfbe63f508ce180bcd4ab.png",
+      "headEvidence": "assets/head-6fe1bb7c93de930bc464998dd0e413f2466ed549aafcfbe63f508ce180bcd4ab.png",
+      "detail": "Booking total: £120 → £130",
+      "kind": "changed",
+      "classification": "possible-side-effect",
+      "diffImage": "assets/diff-6fe1bb7c93de930bc464998dd0e413f2466ed549aafcfbe63f508ce180bcd4ab.png",
+      "changedPixels": 333,
+      "previews": {
+        "before": "assets/crop-base-6fe1bb7c93de930bc464998dd0e413f2466ed549aafcfbe63f508ce180bcd4ab.png",
+        "after": "assets/crop-head-6fe1bb7c93de930bc464998dd0e413f2466ed549aafcfbe63f508ce180bcd4ab.png"
+      }
+    },
+    {
+      "route": "/booking/step-2",
+      "checkpoint": "flow-end",
+      "signal": "visual",
+      "baseEvidence": "assets/base-8717994f250b35aaabeee02e5bd083c7be39985f5a525821da6fd8ca3425b7e2.png",
+      "headEvidence": "assets/head-8717994f250b35aaabeee02e5bd083c7be39985f5a525821da6fd8ca3425b7e2.png",
+      "detail": "Booking total: £120 → £130",
+      "kind": "changed",
+      "classification": "intended",
+      "diffImage": "assets/diff-8717994f250b35aaabeee02e5bd083c7be39985f5a525821da6fd8ca3425b7e2.png",
+      "changedPixels": 333,
+      "previews": {
+        "before": "assets/crop-base-8717994f250b35aaabeee02e5bd083c7be39985f5a525821da6fd8ca3425b7e2.png",
+        "after": "assets/crop-head-8717994f250b35aaabeee02e5bd083c7be39985f5a525821da6fd8ca3425b7e2.png"
+      }
+    },
+    {
+      "route": "/booking/step-3",
+      "checkpoint": "flow-end",
+      "signal": "visual",
+      "baseEvidence": "assets/base-fbeba438de3b12d669ce3c8fc74267837cf43d6df0b6a0bf723283dcdce507a4.png",
+      "headEvidence": "assets/head-fbeba438de3b12d669ce3c8fc74267837cf43d6df0b6a0bf723283dcdce507a4.png",
+      "detail": "Booking total: £120 → £130",
+      "kind": "changed",
+      "classification": "intended",
+      "diffImage": "assets/diff-fbeba438de3b12d669ce3c8fc74267837cf43d6df0b6a0bf723283dcdce507a4.png",
+      "changedPixels": 333,
+      "previews": {
+        "before": "assets/crop-base-fbeba438de3b12d669ce3c8fc74267837cf43d6df0b6a0bf723283dcdce507a4.png",
+        "after": "assets/crop-head-fbeba438de3b12d669ce3c8fc74267837cf43d6df0b6a0bf723283dcdce507a4.png"
+      }
+    },
+    {
+      "route": "/booking/step-4",
+      "checkpoint": "flow-end",
+      "signal": "visual",
+      "baseEvidence": "assets/base-c26037264763108ef8a636c5d9b4909db7c9014559cae9edd15dfa84fe5acccd.png",
+      "headEvidence": "assets/head-c26037264763108ef8a636c5d9b4909db7c9014559cae9edd15dfa84fe5acccd.png",
+      "detail": "Total due: £120 → £130",
+      "kind": "changed",
+      "classification": "possible-side-effect",
+      "diffImage": "assets/diff-c26037264763108ef8a636c5d9b4909db7c9014559cae9edd15dfa84fe5acccd.png",
+      "changedPixels": 404,
+      "previews": {
+        "before": "assets/crop-base-c26037264763108ef8a636c5d9b4909db7c9014559cae9edd15dfa84fe5acccd.png",
+        "after": "assets/crop-head-c26037264763108ef8a636c5d9b4909db7c9014559cae9edd15dfa84fe5acccd.png"
+      }
+    }
+  ],
+  "verdict": "review",
+  "diagnostics": []
+}
