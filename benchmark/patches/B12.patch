@@ -1,0 +1,12 @@
+diff --git a/apps/booking/src/step-2.ts b/apps/booking/src/step-2.ts
+--- a/apps/booking/src/step-2.ts
++++ b/apps/booking/src/step-2.ts
+@@ -8,7 +8,7 @@
+   imports: [RouterLink, MatButtonModule],
+   template: `
+     <p class="eyebrow">Step 2 of 4</p><h1 tabindex="-1">Travellers</h1>
+-    <label for="travellers">Number of travellers</label>
++    <label for="missing-travellers">Number of travellers</label>
+     <select id="travellers" [value]="state.travellers()" (change)="state.setTravellers(+$any($event.target).value)">
+       <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+     </select>

@@ -1,0 +1,11 @@
+diff --git a/apps/booking/src/booking-state.ts b/apps/booking/src/booking-state.ts
+--- a/apps/booking/src/booking-state.ts
++++ b/apps/booking/src/booking-state.ts
+@@ -23,6 +23,7 @@
+   }
+ 
+   setBike(selected: boolean): void {
++    if (selected) console.error('Bike reservation validation failed');
+     this.bike.set(selected);
+   }
+ 

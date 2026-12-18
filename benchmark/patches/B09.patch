@@ -1,0 +1,12 @@
+diff --git a/apps/booking/src/step-4.ts b/apps/booking/src/step-4.ts
+--- a/apps/booking/src/step-4.ts
++++ b/apps/booking/src/step-4.ts
+@@ -35,6 +35,8 @@
+   readonly error = signal(false);
+   private readonly http = inject(HttpClient);
+ 
++  constructor() { console.error('Review could not initialize fare validation'); }
++
+   confirm(): void {
+     this.busy.set(true);
+     this.error.set(false);

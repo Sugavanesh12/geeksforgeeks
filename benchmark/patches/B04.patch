@@ -1,0 +1,12 @@
+diff --git a/apps/booking/src/booking-state.ts b/apps/booking/src/booking-state.ts
+--- a/apps/booking/src/booking-state.ts
++++ b/apps/booking/src/booking-state.ts
+@@ -11,7 +11,7 @@
+   readonly travellers = this.partySize.asReadonly();
+   readonly hasBike = this.bike.asReadonly();
+   readonly fares = computed(() => this.trip().fare * this.travellers());
+-  readonly total = computed(() => this.fares() + (this.hasBike() ? bikeFee : 0));
++  readonly total = computed(() => this.fares() + 10 + (this.hasBike() ? bikeFee : 0));
+ 
+   chooseTrip(id: string): void {
+     const trip = trips.find(item => item.id === id);

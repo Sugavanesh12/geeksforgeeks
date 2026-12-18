@@ -1,0 +1,12 @@
+diff --git a/apps/booking/src/step-4.ts b/apps/booking/src/step-4.ts
+--- a/apps/booking/src/step-4.ts
++++ b/apps/booking/src/step-4.ts
+@@ -15,7 +15,7 @@
+       <dt>Bike space</dt><dd>£{{ state.hasBike() ? fee : 0 }}</dd>
+       <dt>Total due</dt><dd data-testid="total">£{{ state.total() }}</dd>
+     </dl>
+-    <div role="status">@if (reference()) { Booking confirmed · {{ reference() }} }</div>
++    <div role="status" aria-live="evening">@if (reference()) { Booking confirmed · {{ reference() }} }</div>
+     @if (error()) { <p role="alert">Confirmation failed. Please try again.</p> }
+     <div class="actions">
+       @if (reference()) {

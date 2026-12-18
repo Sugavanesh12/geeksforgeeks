@@ -1,0 +1,9 @@
+diff --git a/apps/booking/src/styles.css b/apps/booking/src/styles.css
+--- a/apps/booking/src/styles.css
++++ b/apps/booking/src/styles.css
+@@ -46,3 +46,5 @@
+ @media (prefers-reduced-motion: reduce) {
+   *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
+ }
++
++.layout { gap: 5rem; }

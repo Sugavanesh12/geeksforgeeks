@@ -1,0 +1,12 @@
+diff --git a/apps/booking/src/step-3.ts b/apps/booking/src/step-3.ts
+--- a/apps/booking/src/step-3.ts
++++ b/apps/booking/src/step-3.ts
+@@ -9,7 +9,7 @@
+   imports: [RouterLink, MatButtonModule, MatCheckboxModule],
+   template: `
+     <p class="eyebrow">Step 3 of 4</p><h1 tabindex="-1">Travel extras</h1>
+-    <mat-checkbox [checked]="state.hasBike()" (change)="state.setBike($event.checked)">
++    <mat-checkbox style="margin-left: 7rem" [checked]="state.hasBike()" (change)="state.setBike($event.checked)">
+       Reserve a bike space
+     </mat-checkbox>
+     <p>£{{ fee }} per booking. One space covers the whole journey.</p>
