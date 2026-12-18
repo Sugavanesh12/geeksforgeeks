@@ -4,6 +4,7 @@ Record observed results and feedback as work progresses. Use **planned** for che
 
 | Date | Stage | Task | Model | Reasoning effort | Why | Result | Commit | What I corrected |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 | Booking benchmark and lint | Freeze and score 15 regression patches and four controls twice | gpt-6.2-sol | Unavailable | Unavailable | 12 of 15 caught each time, one completed miss, two incomplete bugs and one false-alarm control. B11 had one transient extra flag in run 1. | Uncommitted | User required refreshed main, diverse bugs, frozen expectations, two full runs and causes for misses and false alarms. |
 | 2026-12-18 | Per-PR report publication | Publish the demo's latest reports next to the Overview and link directly from comments | gpt-6.2-sol | Unavailable | Unavailable | Direct link, retention and fallback verified locally. Hosted deployment **planned**. | Uncommitted | User approved demo-only publishing, latest 20 reports and the README privacy note. |
 | 2026-12-18 | Overview redesign | Show the verdict, action and per-screen evidence from a real report | Unavailable | Unavailable | Unavailable | All three verdict states verified on desktop and mobile. Results below. | Uncommitted | User requested plain labels, a visible intent legend, keyboard-accessible evidence, and an explicit fallback for reports without code lines. |
 | 2026-12-15 | Repository rename | Rename the GitHub repository, update the Pages base path and refresh Markdown links | gpt-6.2-sol | Unavailable | Publish the report at the Ripple project URL | GitHub confirmed the rename, and the local origin points to the new repository. From the repository root, `npm.cmd test` exited 0 with 43 Node and four Angular tests. The report production build with `--base-href /ripple/` exited 0, and its generated index uses that base. Hosted deployment pending. | This change | User approved the rename and requested updates wherever the old links were stored in Markdown. |
@@ -254,3 +255,18 @@ Ran from the repository root on codex/per-pr-evidence, based on f08d1ab. The Pag
 | npm.cmd run build | 0 | Both production builds passed. The workflow YAML wiring also passed the local check. |
 | Live Pages deployment and PR comment | **planned** | The default branch must contain the workflow before GitHub can publish new PR evidence. |
 | Lint and 15-bug benchmark | **planned** | The separate implementation awaits plan approval. |
+
+## Booking benchmark and lint verification
+
+Ran from the repository root on codex/booking-benchmark-lint, branched from refreshed main at 551dd6a. The [frozen oracle](../benchmark/expectations.json) and all 19 patch hashes were verified before scoring and again after both runs. Both runs printed oracle hash d78a007febf408d8c4c1459a8f2958b4e0daa669152156bfa16f51d4fed3ae89. No expectations or patches changed after scoring began.
+
+| Command | Exit | Observed result |
+| --- | --- | --- |
+| npm.cmd run lint | 0 on retry | Angular template checks, benchmark syntax checks and Git whitespace checks passed. The initial direct report compiler invocation needed the repository root to include shared contracts. |
+| npm.cmd test | 0 | 45 Node tests and four Angular tests passed, including both benchmark scoring tests. |
+| npm.cmd run build | 0 | Both production apps built. |
+| npm.cmd run benchmark, run 1 | 0 | All 19 cases ran in 670.42 seconds. 12 caught, one completed miss, two incomplete bugs and one false-alarm control. Four unexpected pairs. |
+| npm.cmd run benchmark, run 2 | 0 | All 19 cases ran in 667.58 seconds. The same case outcomes, with three unexpected pairs. |
+| Frozen results comparison | 0 | B11 only. Run 1 captured a transient step 3 visual difference that was absent in run 2. |
+
+The benchmark output and temporary builds used drive D on this machine. The [results table](../benchmark/RESULTS.md) records each case, the observed timings and diagnoses.

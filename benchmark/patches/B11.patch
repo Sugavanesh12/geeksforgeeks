@@ -1,0 +1,12 @@
+diff --git a/apps/booking/src/step-4.ts b/apps/booking/src/step-4.ts
+--- a/apps/booking/src/step-4.ts
++++ b/apps/booking/src/step-4.ts
+@@ -19,7 +19,7 @@
+     @if (error()) { <p role="alert">Confirmation failed. Please try again.</p> }
+     <div class="actions">
+       @if (reference()) {
+-        <a mat-flat-button routerLink="../step-1" (click)="state.reset()">Book another trip</a>
++        <a mat-flat-button routerLink="../step-1" (click)="state.reset(); state.setTravellers(4)">Book another trip</a>
+       } @else {
+         <a mat-button routerLink="../step-3">Back</a>
+         <button mat-flat-button (click)="confirm()" [disabled]="busy()">Confirm booking</button>

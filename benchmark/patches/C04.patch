@@ -1,0 +1,12 @@
+diff --git a/apps/booking/src/step-4.ts b/apps/booking/src/step-4.ts
+--- a/apps/booking/src/step-4.ts
++++ b/apps/booking/src/step-4.ts
+@@ -8,7 +8,7 @@
+ @Component({
+   imports: [RouterLink, MatButtonModule],
+   template: `
+-    <p class="eyebrow">Step 4 of 4</p><h1 tabindex="-1">Review your booking</h1>
++    <p class="eyebrow">Step 4 / 4</p><h1 tabindex="-1">Review your booking</h1>
+     <p>{{ state.trip().name }} · {{ state.trip().date }}</p>
+     <dl class="price-list">
+       <dt>{{ state.travellers() }} × £{{ state.trip().fare }} rail fare</dt><dd>£{{ state.fares() }}</dd>

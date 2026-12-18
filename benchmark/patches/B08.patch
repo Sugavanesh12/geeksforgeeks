@@ -1,0 +1,11 @@
+diff --git a/apps/booking/src/step-4.ts b/apps/booking/src/step-4.ts
+--- a/apps/booking/src/step-4.ts
++++ b/apps/booking/src/step-4.ts
+@@ -38,6 +38,7 @@
+   confirm(): void {
+     this.busy.set(true);
+     this.error.set(false);
++    this.http.post('/api/confirm', this.state.payload()).subscribe();
+     this.http.post<{ reference: string }>('/api/confirm', this.state.payload()).subscribe({
+       next: result => this.reference.set(result.reference),
+       error: () => { this.busy.set(false); this.error.set(true); },

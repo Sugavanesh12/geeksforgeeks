@@ -1,0 +1,11 @@
+diff --git a/apps/booking/src/step-2.ts b/apps/booking/src/step-2.ts
+--- a/apps/booking/src/step-2.ts
++++ b/apps/booking/src/step-2.ts
+@@ -28,6 +28,7 @@
+   advance(): void {
+     this.busy.set(true);
+     this.error.set(false);
++    this.http.post('/api/quote-preview', this.state.payload()).subscribe({error: () => {}});
+     this.http.post('/api/quote', this.state.payload()).subscribe({
+       next: () => void this.router.navigateByUrl('/booking/step-3'),
+       error: () => { this.busy.set(false); this.error.set(true); },

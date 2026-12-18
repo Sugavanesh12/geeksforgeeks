@@ -1,0 +1,11 @@
+diff --git a/apps/booking/src/step-4.ts b/apps/booking/src/step-4.ts
+--- a/apps/booking/src/step-4.ts
++++ b/apps/booking/src/step-4.ts
+@@ -10,6 +10,7 @@
+   template: `
+     <p class="eyebrow">Step 4 of 4</p><h1 tabindex="-1">Review your booking</h1>
+     <p>{{ state.trip().name }} · {{ state.trip().date }}</p>
++    <button type="button"></button>
+     <dl class="price-list">
+       <dt>{{ state.travellers() }} × £{{ state.trip().fare }} rail fare</dt><dd>£{{ state.fares() }}</dd>
+       <dt>Bike space</dt><dd>£{{ state.hasBike() ? fee : 0 }}</dd>

@@ -1,0 +1,12 @@
+diff --git a/apps/booking/src/step-1.ts b/apps/booking/src/step-1.ts
+--- a/apps/booking/src/step-1.ts
++++ b/apps/booking/src/step-1.ts
+@@ -9,7 +9,7 @@
+ @Component({
+   imports: [RouterLink, MatButtonModule, MatRadioModule],
+   template: `
+-    <p class="eyebrow">Step 1 of 4</p><h1 tabindex="-1">Choose your trip</h1>
++    <p class="eyebrow">Step 1 / 4</p><h1 tabindex="-1">Choose your trip</h1>
+     <mat-radio-group aria-label="Available trips" [value]="state.trip().id" (change)="state.chooseTrip($event.value)">
+       @for (trip of catalogue(); track trip.id) {
+         <mat-radio-button [value]="trip.id">

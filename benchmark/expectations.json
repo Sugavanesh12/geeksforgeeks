@@ -1,0 +1,248 @@
+{
+  "baseline": "551dd6a4166662546d75993acc842b1280eb427d",
+  "cases": [
+    {
+      "id": "B01",
+      "name": "Incorrect rail-fare label on review",
+      "patch": "patches/B01.patch",
+      "sha256": "93c9eb33656860cbcf05e51258a267b5d5635e983e3bb5ee67d782c48b54bcef",
+      "intent": "/booking/step-1",
+      "expected": [
+        {
+          "route": "/booking/step-4",
+          "signal": "visual"
+        }
+      ]
+    },
+    {
+      "id": "B02",
+      "name": "Misaligned bike option",
+      "patch": "patches/B02.patch",
+      "sha256": "a91fd95418364075b0cf7acc521ba369bd793e8bf01529998da6d35355319078",
+      "intent": "/booking/step-2",
+      "expected": [
+        {
+          "route": "/booking/step-3",
+          "signal": "visual"
+        }
+      ]
+    },
+    {
+      "id": "B03",
+      "name": "Global layout spacing regression",
+      "patch": "patches/B03.patch",
+      "sha256": "d131e963b393c7fe924985cfa5755d705557bd3144d20efa291ec6d71119107a",
+      "intent": "/booking/step-1",
+      "expected": [
+        {
+          "route": "/booking/step-2",
+          "signal": "visual"
+        },
+        {
+          "route": "/booking/step-3",
+          "signal": "visual"
+        },
+        {
+          "route": "/booking/step-4",
+          "signal": "visual"
+        }
+      ]
+    },
+    {
+      "id": "B04",
+      "name": "Shared total adds an unrequested surcharge",
+      "patch": "patches/B04.patch",
+      "sha256": "bfa0c27e11a3e5eb5ee42d3ec493b1e4ab472842fdc2897f310a5f3e680bd98a",
+      "intent": "/booking/step-2",
+      "expected": [
+        {
+          "route": "/booking/step-1",
+          "signal": "visual"
+        },
+        {
+          "route": "/booking/step-3",
+          "signal": "visual"
+        },
+        {
+          "route": "/booking/step-4",
+          "signal": "visual"
+        }
+      ]
+    },
+    {
+      "id": "B05",
+      "name": "Quote sends an extra request to the wrong API path",
+      "patch": "patches/B05.patch",
+      "sha256": "fb8f2e0bf5f051f5b1d2b666acc09dc2756c092a998d1c9d71279cca3d72ef5d",
+      "intent": "/booking/step-1",
+      "expected": [
+        {
+          "route": "/booking/step-2",
+          "signal": "request"
+        }
+      ]
+    },
+    {
+      "id": "B06",
+      "name": "Confirmation sends GET instead of POST",
+      "patch": "patches/B06.patch",
+      "sha256": "e0c3318caa2cf8eafa61170724ce93a9a50790e0c0e53c8fada5d8a82708a426",
+      "intent": "/booking/step-3",
+      "expected": [
+        {
+          "route": "/booking/step-4",
+          "signal": "request"
+        }
+      ]
+    },
+    {
+      "id": "B07",
+      "name": "Quote currency leaks into the confirmation body",
+      "patch": "B07-request-body/plant.patch",
+      "sha256": "b0753087dd108457378dcb2136877cfd90f3540a4576178dfa1e61d2969b6bfe",
+      "intent": "/booking/step-2",
+      "expected": [
+        {
+          "route": "/booking/step-4",
+          "signal": "request"
+        }
+      ]
+    },
+    {
+      "id": "B08",
+      "name": "Duplicate booking confirmation request",
+      "patch": "patches/B08.patch",
+      "sha256": "443381e6561eb43fc998407419625365eb577f716b57a71876edd1b8e6bd026b",
+      "intent": "/booking/step-3",
+      "expected": [
+        {
+          "route": "/booking/step-4",
+          "signal": "request"
+        }
+      ]
+    },
+    {
+      "id": "B09",
+      "name": "Console error when the review screen initializes",
+      "patch": "patches/B09.patch",
+      "sha256": "614311f1f0bdcf0db27e79edaf6255be05ee29aa10613a7a6b1f70f9990c1eb9",
+      "intent": "/booking/step-3",
+      "expected": [
+        {
+          "route": "/booking/step-4",
+          "signal": "console"
+        }
+      ]
+    },
+    {
+      "id": "B10",
+      "name": "Console error when the bike option is toggled",
+      "patch": "patches/B10.patch",
+      "sha256": "f559fb24552acf1ba450de82991c9a6cc550a637a943f92cce823b6ea3a39e6c",
+      "intent": "/booking/step-2",
+      "expected": [
+        {
+          "route": "/booking/step-3",
+          "signal": "console"
+        }
+      ]
+    },
+    {
+      "id": "B11",
+      "name": "Booking again resets the traveller count to four",
+      "patch": "patches/B11.patch",
+      "sha256": "580b3199bb125340146a9a8ce644548aa00cb96e6c0d19926edee401068d7b2c",
+      "intent": "/booking/step-2",
+      "expected": [
+        {
+          "route": "/booking/step-4",
+          "signal": "visual"
+        }
+      ]
+    },
+    {
+      "id": "B12",
+      "name": "Traveller control loses its accessible label",
+      "patch": "patches/B12.patch",
+      "sha256": "930e9b9173cc6cdf7a4999d3e044c8308bc2c7cfc7eda3e793d91f51d5812104",
+      "intent": "/booking/step-1",
+      "expected": [
+        {
+          "route": "/booking/step-2",
+          "signal": "axe"
+        }
+      ]
+    },
+    {
+      "id": "B13",
+      "name": "Anonymous focusable button appears on review",
+      "patch": "patches/B13.patch",
+      "sha256": "b2ad3eead0cd53c217753388355481a7a9a0ccd7c9b0af35bc90c9bed9347996",
+      "intent": "/booking/step-3",
+      "expected": [
+        {
+          "route": "/booking/step-4",
+          "signal": "axe"
+        }
+      ]
+    },
+    {
+      "id": "B14",
+      "name": "Book again link is hidden from assistive technology",
+      "patch": "patches/B14.patch",
+      "sha256": "95bc063a23629b3d20095f0d4991a620d970e371cc7f7bfb0624ab65f10a8620",
+      "intent": "/booking/step-3",
+      "expected": [
+        {
+          "route": "/booking/step-4",
+          "signal": "axe"
+        }
+      ]
+    },
+    {
+      "id": "B15",
+      "name": "Review status has an invalid ARIA live value",
+      "patch": "patches/B15.patch",
+      "sha256": "c5511350a4cb71a6c1eb5ed8a0e7e42aab703c81912b9d4ffc1b447275ccedb2",
+      "intent": "/booking/step-3",
+      "expected": [
+        {
+          "route": "/booking/step-4",
+          "signal": "axe"
+        }
+      ]
+    },
+    {
+      "id": "C01",
+      "name": "Intentional step 1 progress-label wording",
+      "patch": "patches/C01.patch",
+      "sha256": "834414b317f0ce02ca4faf4e8a159d9a5c6888c69c57add92bccd54b3cd5b6ab",
+      "intent": "/booking/step-1",
+      "expected": []
+    },
+    {
+      "id": "C02",
+      "name": "Intentional step 2 progress-label wording",
+      "patch": "patches/C02.patch",
+      "sha256": "0ca320ac6bf88fc127542f4ead3ad3cd2a19c36b6c435afb1595603e695f18b9",
+      "intent": "/booking/step-2",
+      "expected": []
+    },
+    {
+      "id": "C03",
+      "name": "Intentional step 3 progress-label wording",
+      "patch": "patches/C03.patch",
+      "sha256": "92928f0dc483cc1e0bcad0f3e49fa81e60b1db0cf0d3ec443703ac9bf4c3ebf4",
+      "intent": "/booking/step-3",
+      "expected": []
+    },
+    {
+      "id": "C04",
+      "name": "Intentional step 4 progress-label wording",
+      "patch": "patches/C04.patch",
+      "sha256": "85a9b73c64bff802ae8b3e61a3a949f5729f2d45853f1d75870dc2a335af715d",
+      "intent": "/booking/step-4",
+      "expected": []
+    }
+  ]
+}

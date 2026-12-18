@@ -4,13 +4,13 @@ import { pathToFileURL } from 'node:url';
 import { rippleBookingFlows as bookingFlows, prepareBooking } from '../../../flows/booking-flows.ts';
 import { compare } from '../../compare/src/compare.ts';
 import { capture } from './capture.ts';
-import { buildBooking } from './build.ts';
+import { buildBooking, type Recipe } from './build.ts';
 import type { Trace } from './types.ts';
 
-export async function runBooking(repo: string, trace: Trace, intentText: string, output: string) {
+export async function runBooking(repo: string, trace: Trace, intentText: string, output: string, recipe: Recipe = buildBooking) {
   await mkdir(output, { recursive: true });
   const artifactDir = await mkdtemp(join(output, 'run-'));
-  const options = { repo: resolve(repo), trace, artifactDir, recipe: buildBooking, flows: bookingFlows, prepare: prepareBooking };
+  const options = { repo: resolve(repo), trace, artifactDir, recipe, flows: bookingFlows, prepare: prepareBooking };
   const base = await capture({ ...options, side: 'base' });
   const head = await capture({ ...options, side: 'head' });
   const report = compare({ trace, base, head, intentText, knownRoutes: Object.keys(bookingFlows), artifactDir });

@@ -1,21 +1,25 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createServer } from 'node:http';
-import { readFile, realpath } from 'node:fs/promises';
+import { readFile, realpath, symlink } from 'node:fs/promises';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import type { AddressInfo } from 'node:net';
 
 const exec = promisify(execFile);
 export type Recipe = (repo: string, revision: string, checkout: string) => Promise<string>;
 
-export const buildBooking: Recipe = async (repo, revision, checkout) => {
+export async function buildBooking(repo: string, revision: string, checkout: string, installedModules?: string) {
   if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(revision)) throw Error('Expected immutable Git SHA');
   const options = { windowsHide: true, timeout: 180000, maxBuffer: 8 * 1024 * 1024 };
   await exec('git', ['clone', '--quiet', '--no-hardlinks', '--no-checkout', '--', repo, checkout], options);
   await exec('git', ['-C', checkout, 'checkout', '--quiet', '--detach', revision], options);
   const npm = process.env.npm_execpath ?? join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js');
   const build = { ...options, cwd: checkout, env: { ...process.env, CI: '1', NG_BUILD_MAX_WORKERS: '1' } };
-  await exec(process.execPath, [npm, 'ci', '--ignore-scripts', '--no-audit', '--no-fund', '--prefer-offline'], build);
+  if (installedModules) {
+    await symlink(installedModules, join(checkout, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
+  } else {
+    await exec(process.execPath, [npm, 'ci', '--ignore-scripts', '--no-audit', '--no-fund', '--prefer-offline'], build);
+  }
   try {
     await exec(process.execPath, ['node_modules/@angular/cli/bin/ng.js', 'build', 'booking'], build);
   } catch (error) {
@@ -24,7 +28,7 @@ export const buildBooking: Recipe = async (repo, revision, checkout) => {
     throw new Error(`Booking build failed (${failure.signal ?? failure.code ?? 'unknown exit'}). ${output}`);
   }
   return join(checkout, 'dist/booking/browser');
-};
+}
 
 const mime: Record<string, string> = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json' };
 
