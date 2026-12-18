@@ -2,26 +2,46 @@ name: Deploy Ripple report UI
 on:
   push:
     branches: [main]
+  workflow_run:
+    workflows: [Ripple]
+    types: [completed]
 
 permissions: {}
 concurrency:
   group: ripple-pages
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   build:
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.id == github.event.repository.id &&
+      github.event.workflow_run.conclusion != 'cancelled' &&
+      github.event.workflow_run.conclusion != 'skipped')
+    outputs:
+      hosted_pr: ${{ steps.evidence.outputs.hosted_pr }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+      actions: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24.16.0'
+          package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node node_modules/@angular/cli/bin/ng.js build report-ui --base-href /ripple/
+      - name: Stage demo evidence
+        id: evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B packages/action/src/pages_evidence.py dist/report-ui/browser
       - name: Package the static site
         run: tar -C dist/report-ui/browser -cf "$RUNNER_TEMP/artifact.tar" .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -43,3 +63,26 @@ jobs:
     steps:
       - id: publish
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  comment:
+    needs: [build, deploy]
+    if: >-
+      always() && !cancelled() && github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.id == github.event.repository.id &&
+      github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Update the Ripple comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RIPPLE_HOSTED_PR: ${{ needs.deploy.result == 'success' && needs.build.outputs.hosted_pr || '' }}
+        run: python3 -B packages/action/src/publish.py

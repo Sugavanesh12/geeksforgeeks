@@ -6,7 +6,9 @@ Ripple is a planned tool for spotting unintended UI side effects in Angular pull
 
 Open the [Ripple report demo](https://sugavanesh12.github.io/ripple/) to explore the sample or load an extracted report.
 
-The public demo uses mock booking data. Anyone can view reports and screenshots published on GitHub Pages. A team reviewing private screens or code should publish its reports on access-controlled hosting.
+The PR comment links to the browser report once deployment succeeds. Ripple publishes the booking demo's report and screenshots for the 20 most recently updated PRs. Each retained PR has one link that opens its latest published evidence. Older reports age out of the public site.
+
+The public demo uses mock booking data. Anyone can view the reports and screenshots published on GitHub Pages, including saved copies after a report ages out. Use access-controlled hosting for private screens or code.
 
 Start with the [project plan](docs/PROJECT_PLAN.md) and [contributor instructions](AGENTS.md). The [evidence log](docs/EVIDENCE.md) records setup and verification results.
 

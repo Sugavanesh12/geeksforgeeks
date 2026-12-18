@@ -137,3 +137,19 @@ test('invalid folder selections explain the error and preserve the current repor
   writeFileSync(join(dir, 'another/report.json'), '{}');
   await pick('Multiple reports');
 });
+
+
+test('a direct PR report link opens evidence and resolves assets under the same PR', async ({page}) => {
+  await page.route('**/reports/pr-7/**', async route => {
+    const path = new URL(route.request().url()).pathname.slice('/reports/pr-7/'.length);
+    await route.fulfill({path: join('apps/report-ui/public/replay', path)});
+  });
+  await page.goto('/?report=reports/pr-7/report.json');
+  await expect(page.getByRole('heading', {name:'2 screens have possible side effects'})).toBeVisible();
+  await expect(page.getByText('Planted-bug sample')).toHaveCount(0);
+  const image = page.locator('.card img').first();
+  await expect(image).toHaveAttribute('src', /\/reports\/pr-7\/assets\//);
+  await expect.poll(() => image.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await page.locator('.summary').first().click();
+  await expect(page.getByRole('slider')).toBeVisible();
+});

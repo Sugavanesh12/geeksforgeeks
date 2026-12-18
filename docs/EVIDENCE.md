@@ -4,6 +4,7 @@ Record observed results and feedback as work progresses. Use **planned** for che
 
 | Date | Stage | Task | Model | Reasoning effort | Why | Result | Commit | What I corrected |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 | Per-PR report publication | Publish the demo's latest reports next to the Overview and link directly from comments | gpt-6.2-sol | Unavailable | Unavailable | Direct link, retention and fallback verified locally. Hosted deployment **planned**. | Uncommitted | User approved demo-only publishing, latest 20 reports and the README privacy note. |
 | 2026-12-18 | Overview redesign | Show the verdict, action and per-screen evidence from a real report | Unavailable | Unavailable | Unavailable | All three verdict states verified on desktop and mobile. Results below. | Uncommitted | User requested plain labels, a visible intent legend, keyboard-accessible evidence, and an explicit fallback for reports without code lines. |
 | 2026-12-15 | Repository rename | Rename the GitHub repository, update the Pages base path and refresh Markdown links | gpt-6.2-sol | Unavailable | Publish the report at the Ripple project URL | GitHub confirmed the rename, and the local origin points to the new repository. From the repository root, `npm.cmd test` exited 0 with 43 Node and four Angular tests. The report production build with `--base-href /ripple/` exited 0, and its generated index uses that base. Hosted deployment pending. | This change | User approved the rename and requested updates wherever the old links were stored in Markdown. |
 | 2026-12-15 | Report import, PR counts and Pages | Open an extracted artifact locally, share counting rules and prepare the static site for deployment | GPT-6 (Codex) | Unavailable | Unavailable | Imported the actual PR #4 artifact offline on desktop and mobile. Four routes checked. Nine raw records group into three intended changes and three possible side effects. The publisher from main decoded and rendered the grouped v1 summary. Live Pages deployment **planned**. | Uncommitted | User requested a prominent Open report button with ZIP instructions, compatibility with the deployed publisher, a real PR #4 test and a file list before committing. |
@@ -239,3 +240,17 @@ Checked from the root of the isolated codex/overview-evidence worktree based on 
 | npm.cmd run build | 0 | Production booking and report builds passed. |
 | Local production smoke test with Playwright and axe-core | 0 | Rendered the identical-build control, archived incomplete report and planted-bug report at 1440 and 375 CSS pixels. Each state loaded its card images and passed the automated WCAG A/AA checks, reduced-motion and viewport-width checks. Captured all six layouts and both expanded evidence panels under test-results/report-ui. |
 | Lint and full benchmark | **planned** | No runnable scripts. |
+
+## Per-PR report publication verification
+
+Ran from the repository root on codex/per-pr-evidence, based on f08d1ab. The Pages workflow stages only validated demo report JSON and PNGs from verified same-repository runs. It carries the latest 20 reports into subsequent deployments and leaves the workflow artifact link available if publication fails. A browser link appears after successful deployment. Existing PRs receive that link on their next successful qualifying run.
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| python -B -m unittest discover -s packages/action/test | 0 on retry | 11 tests passed, covering the verified artifact handoff, direct link, fallback, unsafe paths, pruning and checksum checks. The first run exposed a missing test import path. |
+| node --test packages/action/test/analyze.test.mjs | 0 | Four adapter tests passed. |
+| npm.cmd test | 0 | 43 Node tests and four Angular tests passed. |
+| npm.cmd run test:report | 0 | 14 browser tests passed, including direct PR links and relative PNG loading on desktop and mobile. |
+| npm.cmd run build | 0 | Both production builds passed. The workflow YAML wiring also passed the local check. |
+| Live Pages deployment and PR comment | **planned** | The default branch must contain the workflow before GitHub can publish new PR evidence. |
+| Lint and 15-bug benchmark | **planned** | The separate implementation awaits plan approval. |

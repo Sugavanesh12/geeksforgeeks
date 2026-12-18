@@ -64,23 +64,27 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def download_summary(api, artifact_id):
+def download_artifact(api, artifact_id, limit):
     request = urllib.request.Request(
         f"{api}/actions/artifacts/{artifact_id}/zip",
         headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]})
     try:
         with urllib.request.build_opener(NoRedirect()).open(request, timeout=30) as response:
-            return response.read(ARTIFACT_LIMIT + 1)
+            return response.read(limit + 1)
     except urllib.error.HTTPError as exc:
         location = exc.headers.get("Location", "")
         if exc.code not in (301, 302, 303, 307, 308) or not location.startswith("https://"):
             raise
     # GitHub returns a signed download URL. The write-scoped token stays with GitHub's API.
     with urllib.request.urlopen(location, timeout=30) as response:
-        return response.read(ARTIFACT_LIMIT + 1)
+        return response.read(limit + 1)
 
 
-def render(summary, repository, run_id, artifact_id):
+def download_summary(api, artifact_id):
+    return download_artifact(api, artifact_id, ARTIFACT_LIMIT)
+
+
+def render(summary, repository, run_id, artifact_id, hosted_pr=None):
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository) or not integer(run_id):
         raise ValueError("Invalid run URL inputs")
     # The rendered text comes only from fixed labels and validated integers.
@@ -96,6 +100,9 @@ def render(summary, repository, run_id, artifact_id):
     else:
         lines += ["Ripple did not produce a usable summary. See the workflow run for details.", ""]
     artifact = f"[Report and screenshots]({root}/artifacts/{artifact_id})" if integer(artifact_id) else "Report artifact unavailable"
+    if repository.casefold() == "sugavanesh12/ripple" and integer(hosted_pr):
+        hosted = f"https://sugavanesh12.github.io/ripple/?report=reports/pr-{hosted_pr}/report.json"
+        artifact = f"[See full evidence]({hosted}) · {artifact}"
     return "\n".join(lines + [f"[Workflow run]({root}) · {artifact}"])
 
 
@@ -106,7 +113,7 @@ def same_pr(pr, repo_id, number, head, branch):
             and pr["head"]["sha"] == head and pr["head"]["ref"] == branch)
 
 
-def publish(event, api, repository, request=github_json, download=download_summary):
+def publish(event, api, repository, request=github_json, download=download_summary, *, collect=None, hosted_pr=None):
     source = event["workflow_run"]
     repo_id = event["repository"]["id"]
     if not integer(source.get("id")):
@@ -161,6 +168,13 @@ def publish(event, api, repository, request=github_json, download=download_summa
     ):
         return
 
+    if collect is not None:
+        current = request(api, f"/pulls/{number}")
+        if (summary and same_pr(current, repo_id, number, run["head_sha"], run["head_branch"])
+                and current["body"] == pr["body"]):
+            collect(number, run_id, run["head_sha"], evidence)
+        return
+
     comment = None
     page = 1
     while True:
@@ -173,7 +187,8 @@ def publish(event, api, repository, request=github_json, download=download_summa
     current = request(api, f"/pulls/{number}")
     if not same_pr(current, repo_id, number, run["head_sha"], run["head_branch"]) or current["body"] != pr["body"]:
         return
-    data = {"body": render(summary, repository, run_id, evidence["id"] if evidence else None)}
+    data = {"body": render(summary, repository, run_id, evidence["id"] if evidence else None,
+                           number if summary and str(number) == hosted_pr else None)}
     if comment:
         if comment["body"] != data["body"]:
             request(api, f"/issues/comments/{comment['id']}", "PATCH", data)
@@ -188,4 +203,5 @@ if __name__ == "__main__":
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("Invalid repository")
     with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as event_file:
-        publish(json.load(event_file), "https://api.github.com/repos/" + repository, repository)
+        publish(json.load(event_file), "https://api.github.com/repos/" + repository, repository,
+                hosted_pr=os.environ.get("RIPPLE_HOSTED_PR"))
