@@ -4,7 +4,7 @@ export type Route = {route: string; existsOn: Side | 'both'; paths: TracePath[]}
 type Capture = {
   side: Side; revision: string; status: 'complete' | 'incomplete';
   coverage: {route: string; status: 'passed' | 'not checked' | 'error'; required: string[]}[];
-  checkpoints: {route: string; id: string; screenshot: string; observation?: {label:string; value:string}}[];
+  checkpoints: {route: string; id: string; screenshot: string; requests?: unknown[]; consoleErrors?: unknown[]; violations?: unknown[]; observation?: {label:string; value:string}}[];
   errors: {route: string | null; message: string; nextAction: string}[];
 };
 export type Finding = {
@@ -17,9 +17,10 @@ export type Finding = {
 export interface ReportV1 {
   schemaVersion: 1;
   trace: {base: string; head: string; mode: 'affected' | 'all'; routes: Route[];
-    changedFiles: {path: string; oldPath: string | null; status: string}[];
+    changedFiles: {path: string; oldPath: string | null; status: string;
+      patch?: {text: string; truncated: boolean; note?: string}}[];
     unresolved: {file: string; reason: string}[]};
-  intent: {status: string; route: string | null};
+  intent: {status: string; route: string | null; routes?: string[]};
   verdict: 'clear' | 'review' | 'incomplete';
   findings: Finding[];
   captures: Record<Side, Capture>;

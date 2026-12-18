@@ -4,6 +4,7 @@ Record observed results and feedback as work progresses. Use **planned** for che
 
 | Date | Stage | Task | Model | Reasoning effort | Why | Result | Commit | What I corrected |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 | Overview redesign | Show the verdict, action and per-screen evidence from a real report | Unavailable | Unavailable | Unavailable | All three verdict states verified on desktop and mobile. Results below. | Uncommitted | User requested plain labels, a visible intent legend, keyboard-accessible evidence, and an explicit fallback for reports without code lines. |
 | 2026-12-15 | Repository rename | Rename the GitHub repository, update the Pages base path and refresh Markdown links | gpt-6.2-sol | Unavailable | Publish the report at the Ripple project URL | GitHub confirmed the rename, and the local origin points to the new repository. From the repository root, `npm.cmd test` exited 0 with 43 Node and four Angular tests. The report production build with `--base-href /ripple/` exited 0, and its generated index uses that base. Hosted deployment pending. | This change | User approved the rename and requested updates wherever the old links were stored in Markdown. |
 | 2026-12-15 | Report import, PR counts and Pages | Open an extracted artifact locally, share counting rules and prepare the static site for deployment | GPT-6 (Codex) | Unavailable | Unavailable | Imported the actual PR #4 artifact offline on desktop and mobile. Four routes checked. Nine raw records group into three intended changes and three possible side effects. The publisher from main decoded and rendered the grouped v1 summary. Live Pages deployment **planned**. | Uncommitted | User requested a prominent Open report button with ZIP instructions, compatibility with the deployed publisher, a real PR #4 test and a file list before committing. |
 | 2026-12-12 | Setup | Check tools and create repository setup files | GPT-6 (Codex) | Unavailable | Establish project scope and verification before implementation | Node v24.16.0, npm 12.0.2, and Git 2.54.0.windows.1 available. GitHub connector confirmed push and admin permission. Shell Git remote check failed at DNS. Playwright MCP connection, lint, tests, build, and benchmark are planned. | Planned | No user corrections recorded. |
@@ -225,3 +226,16 @@ Checks ran from the repository root on `codex/report-import-pages`, based on `1b
 Verified upstream releases (all more than 14 days old on 15 December 2026): [checkout v7.0.1, 20 July](https://github.com/actions/checkout/releases/tag/v7.0.1), [setup-node v7.1.0, 8 October](https://github.com/actions/setup-node/releases/tag/v7.1.0), [upload-artifact v7.0.2, 7 October](https://github.com/actions/upload-artifact/releases/tag/v7.0.2), and [deploy-pages v5.0.1, 1 September](https://github.com/actions/deploy-pages/releases/tag/v5.0.1).
 
 Before publication, GitHub confirmed the canonical repository name as `Sugavanesh12/geeksforgeeks`. From the repository root, `node node_modules/@angular/cli/bin/ng.js build report-ui --base-href /geeksforgeeks/` exited 0. A separate assertion verified the generated base URL, the push-to-main trigger, empty workflow-level permissions, build-only contents read access, and deploy-only Pages and OIDC write access.
+
+## Overview redesign verification
+
+Checked from the root of the isolated codex/overview-evidence worktree based on b72a135. The curated replay contains the existing mock planted-fare report and its referenced PNGs. The report records four checked screens, two intended changes and two possible side effects. The schema includes the optional patch and intent fields from the pending report-data branch.
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| npm.cmd ci --ignore-scripts --no-audit --no-fund | 0 | Installed the existing lockfile. |
+| npm.cmd test | 0 | 43 Node tests and four Angular booking tests passed. |
+| npm.cmd run test:report | 0 | 12 browser tests passed across desktop and mobile, covering keyboard slider use, expanded evidence, literal markup, legacy and incomplete reports, full-coverage gating, offline imports and 320-pixel reflow. |
+| npm.cmd run build | 0 | Production booking and report builds passed. |
+| Local production smoke test with Playwright and axe-core | 0 | Rendered the identical-build control, archived incomplete report and planted-bug report at 1440 and 375 CSS pixels. Each state loaded its card images and passed the automated WCAG A/AA checks, reduced-motion and viewport-width checks. Captured all six layouts and both expanded evidence panels under test-results/report-ui. |
+| Lint and full benchmark | **planned** | No runnable scripts. |
