@@ -72,6 +72,20 @@ class PublisherTest(unittest.TestCase):
         self.assertEqual((path, method), ("/issues/comments/9", "PATCH"))
         self.assertIn("Check incomplete", body)
 
+    def test_passes_only_verified_evidence_to_hosting_and_links_after_deploy(self):
+        self.repository = "Sugavanesh12/ripple"
+        collected = []
+        download = lambda _, artifact: archive(self.summary)
+        publish(self.event, "https://example.test", self.repository, self.api, download,
+                collect=lambda *args: collected.append(args))
+        self.assertEqual(collected, [(2, 41, self.sha, self.artifacts[0])])
+        self.assertEqual(self.writes, [])
+        publish(self.event, "https://example.test", self.repository, self.api, download, hosted_pr="3")
+        self.assertNotIn("See full evidence", self.writes[-1][2])
+        publish(self.event, "https://example.test", self.repository, self.api, download, hosted_pr="2")
+        self.assertIn("See full evidence](https://sugavanesh12.github.io/ripple/?report=reports/pr-2/report.json)",
+                      self.writes[-1][2])
+
     def test_skips_fork_stale_head_and_edited_description(self):
         self.run["head_repository"] = {"id":18}
         self.publish()
