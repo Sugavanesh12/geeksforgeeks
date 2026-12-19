@@ -178,6 +178,7 @@
           "type": "string",
           "pattern": "^/"
         },
+        "flowRoute": { "type": "string", "pattern": "^/" },
         "id": {
           "type": "string"
         },
@@ -197,6 +198,7 @@
               "count"
             ],
             "properties": {
+              "route": { "type": "string", "pattern": "^/" },
               "method": {
                 "type": "string"
               },
@@ -230,6 +232,7 @@
               "count"
             ],
             "properties": {
+              "route": { "type": "string", "pattern": "^/" },
               "message": {
                 "type": "string"
               },

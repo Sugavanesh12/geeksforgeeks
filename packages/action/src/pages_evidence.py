@@ -57,11 +57,11 @@ def report_files(archive, head):
     images = set()
     for side in ("base", "head"):
         for point in report["captures"][side]["checkpoints"]:
-            if point["route"] not in routes:
+            if point.get("flowRoute", point["route"]) not in routes or not ROUTE.fullmatch(point["route"]):
                 raise ValueError("Unexpected capture route")
             images.add(point["screenshot"])
     for finding in report["findings"]:
-        if finding["route"] not in routes:
+        if not ROUTE.fullmatch(finding["route"]):
             raise ValueError("Unexpected finding route")
         images.update(path for path in (finding["diffImage"], *finding.get("previews", {}).values()) if path)
         if finding["signal"] == "visual":

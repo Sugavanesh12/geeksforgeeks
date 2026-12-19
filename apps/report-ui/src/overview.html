@@ -56,7 +56,7 @@
 @else {<small>Before</small><pre>{{f.baseEvidence ?? 'No recorded value'}}</pre><small>After</small><pre>{{f.headEvidence ?? 'No recorded value'}}</pre>}
 </section>}
 @for(ch of channels;track ch.key){<details><summary>{{ch.label}}</summary>@for(side of c.sides;track side.side){<h4>{{side.side==='base'?'Before':'After'}}</h4>
-@for(p of side.points;track $index){@if(p[ch.key];as rows){@for(row of rows;track $index){<pre>{{row | json}}</pre>} @empty {<p>{{p.id}} · None recorded</p>}}@else{<p>Not checked</p>}}
+@for(p of side.points;track $index){@if(p[ch.key];as rows){@for(row of rows;track $index){<pre>{{row | json}}</pre>} @empty {<p>{{p.id}} · None recorded</p>}}}
 @empty{<p>Not checked · No capture for this screen.</p>}}</details>}
 <details><summary>Code path</summary>@for(path of c.paths;track $index){<p>{{path.changedFile}} @for(edge of path.edges;track $index){ → {{edge.to}}}</p>} @empty{<p>No dependency path recorded.</p>}</details>
 </div>}</div></article>} @empty {<p>No affected screens.</p>}</div></div></section>

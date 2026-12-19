@@ -1,10 +1,11 @@
 export type Side = 'base' | 'head';
 export type TracePath = { side: Side; changedFile: string; edges: {from: string; via: string; to: string}[] };
 export type Route = {route: string; existsOn: Side | 'both'; paths: TracePath[]};
+type ScreenEvent = {route?: string} & Record<string, unknown>;
 type Capture = {
   side: Side; revision: string; status: 'complete' | 'incomplete';
   coverage: {route: string; status: 'passed' | 'not checked' | 'error'; required: string[]}[];
-  checkpoints: {route: string; id: string; screenshot: string; requests?: unknown[]; consoleErrors?: unknown[]; violations?: unknown[]; observation?: {label:string; value:string}}[];
+  checkpoints: {route: string; flowRoute?: string; id: string; screenshot: string; requests?: ScreenEvent[]; consoleErrors?: ScreenEvent[]; violations?: unknown[]; observation?: {label:string; value:string}}[];
   errors: {route: string | null; message: string; nextAction: string}[];
 };
 export type Finding = {
@@ -66,7 +67,7 @@ function routeCoverage(report: ReportV1, route: Route) {
     const row = rows[0];
     if (!row || row.status === 'not checked') return 'not checked';
     if (row.status === 'error' || !row.required.length) return 'error';
-    const points = capture.checkpoints.filter(point => point.route === route.route).map(point => point.id);
+    const points = capture.checkpoints.filter(point => (point.flowRoute ?? point.route) === route.route).map(point => point.id);
     return row.required.every(id => points.includes(id)) && new Set(points).size === points.length ? 'checked' : 'error';
   });
   if (states.includes('error')) return 'error';

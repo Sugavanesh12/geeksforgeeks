@@ -12,10 +12,10 @@ export type Flow = {
 };
 export type FlowRegistry = Record<string, Flow>;
 export type Checkpoint = {
-  route: string; id: string; screenshot: string;
+  route: string; flowRoute?: string; id: string; screenshot: string;
   observation?: Observation;
-  requests: { method: string; pathAndQuery: string; body: string | null; count: number }[];
-  consoleErrors: { message: string; count: number }[];
+  requests: { route?: string; method: string; pathAndQuery: string; body: string | null; count: number }[];
+  consoleErrors: { route?: string; message: string; count: number }[];
   violations: { rule: string; target: string }[];
 };
 export type Coverage = { route: string; status: 'passed' | 'not checked' | 'error'; required: string[] };

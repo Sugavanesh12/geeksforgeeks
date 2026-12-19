@@ -4,6 +4,7 @@ Record observed results and feedback as work progresses. Use **planned** for che
 
 | Date | Stage | Task | Model | Reasoning effort | Why | Result | Commit | What I corrected |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 | Capture route and settling | Attribute evidence to the displayed route and wait for pending network and render activity | gpt-6.2-sol | Unavailable | Unavailable | All 19 frozen cases reran. C03 was safe and the B11 timing flag disappeared. C04 timed out on head navigation. | Uncommitted | User asked to preserve v1, compare against frozen inputs, and retain B11, B06 and B12 as known limits. |
 | 2026-12-18 | Booking benchmark and lint | Freeze and score 15 regression patches and four controls twice | gpt-6.2-sol | Unavailable | Unavailable | 12 of 15 caught each time, one completed miss, two incomplete bugs and one false-alarm control. B11 had one transient extra flag in run 1. | Uncommitted | User required refreshed main, diverse bugs, frozen expectations, two full runs and causes for misses and false alarms. |
 | 2026-12-18 | Per-PR report publication | Publish the demo's latest reports next to the Overview and link directly from comments | gpt-6.2-sol | Unavailable | Unavailable | Direct link, retention and fallback verified locally. Hosted deployment **planned**. | Uncommitted | User approved demo-only publishing, latest 20 reports and the README privacy note. |
 | 2026-12-18 | Overview redesign | Show the verdict, action and per-screen evidence from a real report | Unavailable | Unavailable | Unavailable | All three verdict states verified on desktop and mobile. Results below. | Uncommitted | User requested plain labels, a visible intent legend, keyboard-accessible evidence, and an explicit fallback for reports without code lines. |
@@ -270,3 +271,21 @@ Ran from the repository root on codex/booking-benchmark-lint, branched from refr
 | Frozen results comparison | 0 | B11 only. Run 1 captured a transient step 3 visual difference that was absent in run 2. |
 
 The benchmark output and temporary builds used drive D on this machine. The [results table](../benchmark/RESULTS.md) records each case, the observed timings and diagnoses.
+
+## Capture route and settling verification
+
+Checked from the repository root on codex/route-capture-settling, branched from bcbb0af. Route evidence was split from flow coverage, and the runner waits for pending requests, fonts and a quiet DOM across rendering frames. No fixed sleep is used. The [after fix table](../benchmark/RESULTS.md#after-fix) records every case. The frozen expectation hash was d78a007febf408d8c4c1459a8f2958b4e0daa669152156bfa16f51d4fed3ae89 and all 19 patch hashes still match.
+
+| Command | Exit | Observed result |
+| --- | --- | --- |
+| npm.cmd run lint | 0 | Both Angular template checks, benchmark syntax and Git whitespace checks passed. |
+| npm.cmd test | 0 | 45 Node tests and four Angular tests passed. |
+| node --test packages/runner/test/signals.integration.test.ts | 0 | Two Chromium cases passed, including delayed updates and cross-route screenshots, requests and console evidence. |
+| npm.cmd run test:report | 0 | 14 browser tests passed across desktop and mobile. |
+| python -B -m unittest discover -s packages/action/test | 0 | 11 publisher tests passed. |
+| npm.cmd run build | 0 | Both production builds passed. |
+| npm.cmd run benchmark | 0 | 19 cases in 4011.52 seconds. 12 caught, one completed miss, two incomplete bugs and zero false alarms. Three controls passed and C04 was incomplete. |
+
+C03's step 2 flow finished on step 3 and all reported deltas stayed on step 3. B11 still misses the unexercised click. Its step 3 comparison showed £150 on base and head. B06 and B12 still lack a matching normal checkpoint. C04 hit a head navigation timeout during a prolonged local stall. It remains incomplete in the full-run table.
+
+The isolated C04 retry exited 0 and was safe in 50.69 seconds. The 19-case result remains as measured. PowerShell Test-Json validated all 19 new reports against the updated schema, and the publisher accepted C03's archive. After verification, the system drive ran out of space while saving the final notes. Ignored Angular build output, cache and installed Angular packages were removed from this worktree to save the recorded results. Reinstall from the existing lockfile before running the Angular commands again.

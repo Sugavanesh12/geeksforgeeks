@@ -1,5 +1,7 @@
 # Booking benchmark results
 
+## v1
+
 The booking demo baseline was 551dd6a4166662546d75993acc842b1280eb427d. Both runs used Node 24.16.0 and Playwright Chromium 160.0.8195.19.
 The frozen expectations SHA-256 was d78a007febf408d8c4c1459a8f2958b4e0daa669152156bfa16f51d4fed3ae89 in both runs. All 19 patch hashes still match.
 
@@ -37,3 +39,37 @@ B11 was the only case whose observed, missing or unexpected pair set changed bet
 Both runs selected all four routes through conservative tracing fallback. Findings still identify the individual screens and signals.
 
 The generated tables, JSON and per-case report evidence are in the two output folders printed by the command.
+
+## after fix
+
+All 19 cases ran against the same frozen baseline and patch hashes as v1. C03 passed. B11 still missed its click-dependent bug and showed no transient step 3 difference.
+
+| Caught / 15 | Completed misses | Incomplete bugs | False-alarm controls / 4 | Safe controls | Incomplete controls | Missed pairs | Unexpected pairs | Wall time |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 12/15 | 1 | 2 | 0/4 | 3 | 1 | 3 | 2 | 4011.52 s |
+
+C04 did not count as safe. Its step 3 navigation timeout coincided with a long stall, and its measured time remains in the full-run total.
+
+| Case | Outcome | Expected pairs | Missed pairs | Unexpected flags | Cause or verification | Seconds |
+| --- | --- | --- | --- | --- | --- | ---: |
+| B01 Incorrect rail-fare label on review | caught | Step 4 / visual | — | — | — | 53.95 |
+| B02 Misaligned bike option | caught | Step 3 / visual | — | — | — | 39.59 |
+| B03 Global layout spacing regression | caught | Step 2 / visual, Step 3 / visual, Step 4 / visual | — | — | — | 41.38 |
+| B04 Shared total adds an unrequested surcharge | caught | Step 1 / visual, Step 3 / visual, Step 4 / visual | — | Step 4 / request | The surcharge also changed the step 4 confirmation request total from £120 to £130. | 41.40 |
+| B05 Quote sends an extra request to the wrong API path | caught | Step 2 / request | — | — | — | 36.44 |
+| B06 Confirmation sends GET instead of POST | incomplete | Step 4 / request | Step 4 / request | — | Known limit. The confirmation flow waits for POST. The GET appears only in the unpaired failure capture. | 45.82 |
+| B07 Quote currency leaks into the confirmation body | caught | Step 4 / request | — | — | — | 36.04 |
+| B08 Duplicate booking confirmation request | caught | Step 4 / request | — | — | — | 37.78 |
+| B09 Console error when the review screen initializes | caught | Step 4 / console | — | — | — | 36.33 |
+| B10 Console error when the bike option is toggled | caught | Step 3 / console | — | — | — | 39.07 |
+| B11 Booking again resets the traveller count to four | missed | Step 4 / visual | Step 4 / visual | — | Known limit. Replay never clicks Book another trip. Both step 3 captures showed £150 at extra-selected, with no transient flag. | 37.64 |
+| B12 Traveller control loses its accessible label | incomplete | Step 2 / axe | Step 2 / axe | — | Known limit. The missing label prevents the traveller locator from resolving. Axe reports select-name only in the unpaired failure capture. | 43.93 |
+| B13 Anonymous focusable button appears on review | caught | Step 4 / axe | — | Step 4 / visual | The anonymous button also changed the review layout. | 25.15 |
+| B14 Book again link is hidden from assistive technology | caught | Step 4 / axe | — | — | — | 24.48 |
+| B15 Review status has an invalid ARIA live value | caught | Step 4 / axe | — | — | — | 24.27 |
+| C01 Intentional step 1 progress-label wording | safe | — | — | — | — | 25.37 |
+| C02 Intentional step 2 progress-label wording | safe | — | — | — | — | 25.65 |
+| C03 Intentional step 3 progress-label wording | safe | — | — | — | The screenshot taken after navigation was assigned to step 3. The intended edit produced no step 2 flag. | 27.96 |
+| C04 Intentional step 4 progress-label wording | incomplete | — | — | — | The head timed out loading step 3. The control was incomplete with no flagged evidence. | 3281.06 |
+
+C04 passed an isolated retry with the unchanged patch in 50.69 seconds and no side-effect flags. The full run retains the original outcome and timing.
