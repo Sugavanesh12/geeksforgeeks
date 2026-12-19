@@ -27,7 +27,10 @@ test('independent booking builds: identical control and planted review total', a
       assert.equal(side.coverage.length, 4);
       assert.ok(side.coverage.every(row => row.status === 'passed'));
       assert.equal(side.checkpoints.length, 9);
-      assert.ok(side.checkpoints.find(c => c.route === '/booking/step-2' && c.id === 'flow-end')?.requests.some(r => r.pathAndQuery === '/api/quote'));
+      const quoteEnd = side.checkpoints.find(c => c.flowRoute === '/booking/step-2' && c.id === 'flow-end');
+      assert.equal(quoteEnd?.route, '/booking/step-3');
+      assert.ok(quoteEnd.requests.some(r => r.pathAndQuery === '/api/quote' && r.route === '/booking/step-2'));
+      assert.equal(side.checkpoints.find(c => c.route === '/booking/step-3' && c.id === 'extra-selected')?.observation?.value, '£150');
     }
   });
   await t.test('a shared fare regression with step 2 intent finishes and flags the step 4 total', async () => {

@@ -43,7 +43,7 @@ export function compare({ trace, base, head, intentText = '', knownRoutes = [], 
       problem('Capture does not match ' + side + ' revision'); return points;
     }
     for (const cp of capture.checkpoints) {
-      const key = JSON.stringify([cp.route, cp.id]);
+      const key = JSON.stringify([cp.flowRoute ?? cp.route, cp.id]);
       if (points.has(key)) problem('Duplicate checkpoint ' + key);
       points.set(key, cp);
       try { image(artifactDir, cp.screenshot); } catch { problem('Unreadable screenshot ' + cp.screenshot); }
@@ -69,7 +69,12 @@ export function compare({ trace, base, head, intentText = '', knownRoutes = [], 
   for (const key of new Set([...before.keys(), ...after.keys()])) {
     const a = before.get(key), b = after.get(key);
     if (!a || !b) {
-      if (trace.routes.some(r => r.route === (a ?? b)!.route && r.existsOn === 'both')) problem('Unpaired checkpoint ' + key);
+      const point = (a ?? b)!;
+      if (trace.routes.some(r => r.route === (point.flowRoute ?? point.route) && r.existsOn === 'both')) problem('Unpaired checkpoint ' + key);
+      continue;
+    }
+    if (a.route !== b.route) {
+      problem('Checkpoint displayed different routes ' + key + ': ' + a.route + ' → ' + b.route);
       continue;
     }
     try {
@@ -97,10 +102,18 @@ export function compare({ trace, base, head, intentText = '', knownRoutes = [], 
       }
     } catch (e) { problem('Image comparison failed for ' + key + ': ' + String(e)); }
     for (const [field, signal] of [['requests', 'request'], ['consoleErrors', 'console'], ['violations', 'axe']] as const) {
-      const left = multiset(a[field]), right = multiset(b[field]);
-      for (const record of new Set([...left.keys(), ...right.keys()])) {
-        const l = left.get(record) ?? 0, r = right.get(record) ?? 0;
-        if (l !== r) finding(a.route, a.id, signal, l ? l + ' × ' + record : null, r ? r + ' × ' + record : null, 'Occurrence count ' + l + ' → ' + r);
+      const entries = (point: Checkpoint) => Map.groupBy(
+        point[field] as (Record<string, unknown> & {route?: string})[],
+        record => record.route ?? point.route);
+      const beforeRoutes = entries(a), afterRoutes = entries(b);
+      const withoutRoute = ({route: _route, ...record}: Record<string, unknown>) => record;
+      for (const route of new Set([...beforeRoutes.keys(), ...afterRoutes.keys()])) {
+        const left = multiset((beforeRoutes.get(route) ?? []).map(withoutRoute));
+        const right = multiset((afterRoutes.get(route) ?? []).map(withoutRoute));
+        for (const record of new Set([...left.keys(), ...right.keys()])) {
+          const l = left.get(record) ?? 0, r = right.get(record) ?? 0;
+          if (l !== r) finding(route, a.id, signal, l ? l + ' × ' + record : null, r ? r + ' × ' + record : null, 'Occurrence count ' + l + ' → ' + r);
+        }
       }
     }
   }
