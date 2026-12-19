@@ -78,7 +78,7 @@ async function main() {
   const counts = summarize(result.report, imageIds);
   await mkdir(join(out, 'summary'), {recursive:true});
   await writeFile(join(out, 'summary', 'summary.json'), JSON.stringify({
-    version:1, pr:pr.number, head:pr.head.sha, bodyDigest:digest(pr.body), ...counts
+    version:1, pr:pr.number, head:pr.head.sha, base:pr.base.sha, bodyDigest:digest(pr.body), ...counts
   }));
   const headline = {clear:'No side effects found', review:'Review possible side effects', incomplete:'Check incomplete'};
   await appendFile(process.env.GITHUB_STEP_SUMMARY,

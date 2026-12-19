@@ -74,12 +74,19 @@ class PublisherTest(unittest.TestCase):
 
     def test_passes_only_verified_evidence_to_hosting_and_links_after_deploy(self):
         self.repository = "Sugavanesh12/ripple"
+        self.summary["base"] = self.pr["base"]["sha"] = "c" * 40
         collected = []
         download = lambda _, artifact: archive(self.summary)
         publish(self.event, "https://example.test", self.repository, self.api, download,
                 collect=lambda *args: collected.append(args))
-        self.assertEqual(collected, [(2, 41, self.sha, self.artifacts[0])])
+        self.assertEqual(collected, [(2, 41, self.sha, self.artifacts[0], {
+            "head": self.sha, "base": "c" * 40, "attempt": 1, "bodyDigest": self.summary["bodyDigest"]
+        })])
         self.assertEqual(self.writes, [])
+        self.pr["base"]["sha"] = "d" * 40
+        publish(self.event, "https://example.test", self.repository, self.api, download,
+                collect=lambda *args: self.fail("Outdated base was published"))
+        self.pr["base"]["sha"] = self.summary["base"]
         publish(self.event, "https://example.test", self.repository, self.api, download, hosted_pr="3")
         self.assertNotIn("See full evidence", self.writes[-1][2])
         publish(self.event, "https://example.test", self.repository, self.api, download, hosted_pr="2")

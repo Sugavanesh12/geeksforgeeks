@@ -35,14 +35,20 @@ function matches(value: unknown, rule: Schema): boolean {
   }
 }
 
-export async function loadReport(url: URL): Promise<ReportV1> {
+export async function sha256(bytes: BufferSource) {
+  const hash = await crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(hash)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export async function loadReport(url: URL, checksum?: string): Promise<ReportV1> {
   if (url.origin !== location.origin || !['http:', 'https:'].includes(url.protocol)) {
     throw Error('Choose a report hosted with this site.');
   }
-  const response = await fetch(url, { redirect: 'error' });
+  const response = await fetch(url, {redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(10000)});
   if (!response.ok) throw Error('The report file could not be opened.');
-  const data: unknown = await response.json();
-  return validateReport(data);
+  const bytes = await response.arrayBuffer();
+  if (checksum && await sha256(bytes) !== checksum) throw Error('The published report does not match its evidence index.');
+  return validateReport(JSON.parse(new TextDecoder().decode(bytes)));
 }
 
 function validateReport(data: unknown): ReportV1 {
@@ -62,14 +68,25 @@ export interface ReportSource {
   close: () => void;
 }
 
-export async function hostedReport(url: URL): Promise<ReportSource> {
-  const report = await loadReport(url);
-  return {report, rawUrl: url.href, close() {},
-    asset: path => assetUrl(path, url),
+export async function hostedReport(url: URL, checksums?: Record<string, string>): Promise<ReportSource> {
+  const report = await loadReport(url, checksums?.['report.json']);
+  function asset(path: string | null) {
+    const src = assetUrl(path, url);
+    if (!checksums) return src;
+    if (!src || !path || !/^[a-f0-9]{64}$/.test(checksums[path])) return null;
+    const versioned = new URL(src);
+    versioned.searchParams.set('evidence', checksums[path]);
+    return versioned.href;
+  }
+  return {report, rawUrl: url.href, close() {}, asset,
     read: async path => {
-      const response = await fetch(new URL(path, url), {redirect: 'error'});
+      const src = asset(path);
+      if (!src) throw Error('Image unavailable');
+      const response = await fetch(src, {redirect: 'error', signal: AbortSignal.timeout(10000)});
       if (!response.ok) throw Error('Image unavailable');
-      return new Uint8Array(await response.arrayBuffer());
+      const bytes = await response.arrayBuffer();
+      if (checksums && await sha256(bytes) !== checksums[path]) throw Error('Image checksum does not match');
+      return new Uint8Array(bytes);
     }};
 }
 

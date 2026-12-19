@@ -4,6 +4,8 @@ Record observed results and feedback as work progresses. Use **planned** for che
 
 | Date | Stage | Task | Model | Reasoning effort | Why | Result | Commit | What I corrected |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-19 | Dynamic report default | Verify the current PR before opening published evidence | gpt-6.2-sol | Unavailable | Show current evidence and clearly explain waiting or unavailable states | Local tests and preview passed. Hosted deployment remains unverified. | Uncommitted | User requested an explicit sample, accurate freshness limits, and documentation only during independent code review. |
+| 2026-12-19 | README | Explain Ripple, show the live example, and document local setup and benchmark limits | gpt-6.2-sol | Unavailable | Give new readers a verified starting point | Live links, clone steps, lint, 49 tests and both builds verified. | Uncommitted | User approved the README and requested clone and cd steps, evidence details, and a file scan before any commit. |
 | 2026-12-18 | Capture route and settling | Attribute evidence to the displayed route and wait for pending network and render activity | gpt-6.2-sol | Unavailable | Unavailable | All 19 frozen cases reran. C03 was safe and the B11 timing flag disappeared. C04 timed out on head navigation. | Uncommitted | User asked to preserve v1, compare against frozen inputs, and retain B11, B06 and B12 as known limits. |
 | 2026-12-18 | Booking benchmark and lint | Freeze and score 15 regression patches and four controls twice | gpt-6.2-sol | Unavailable | Unavailable | 12 of 15 caught each time, one completed miss, two incomplete bugs and one false-alarm control. B11 had one transient extra flag in run 1. | Uncommitted | User required refreshed main, diverse bugs, frozen expectations, two full runs and causes for misses and false alarms. |
 | 2026-12-18 | Per-PR report publication | Publish the demo's latest reports next to the Overview and link directly from comments | gpt-6.2-sol | Unavailable | Unavailable | Direct link, retention and fallback verified locally. Hosted deployment **planned**. | Uncommitted | User approved demo-only publishing, latest 20 reports and the README privacy note. |
@@ -289,3 +291,36 @@ Checked from the repository root on codex/route-capture-settling, branched from 
 C03's step 2 flow finished on step 3 and all reported deltas stayed on step 3. B11 still misses the unexercised click. Its step 3 comparison showed £150 on base and head. B06 and B12 still lack a matching normal checkpoint. C04 hit a head navigation timeout during a prolonged local stall. It remains incomplete in the full-run table.
 
 The isolated C04 retry exited 0 and was safe in 50.69 seconds. The 19-case result remains as measured. PowerShell Test-Json validated all 19 new reports against the updated schema, and the publisher accepted C03's archive. After verification, the system drive ran out of space while saving the final notes. Ignored Angular build output, cache and installed Angular packages were removed from this worktree to save the recorded results. Reinstall from the existing lockfile before running the Angular commands again.
+
+
+## Plain-language README verification
+
+The README is ready for review on codex/plain-language-readme, based on main at 77a3867. The README and this evidence entry are uncommitted. The benchmark section cites the recorded v1 and after-fix results, including the incomplete C04 control and its passing isolated retry.
+
+| Check | Exit | Observed result |
+| --- | --- | --- |
+| Git clone and cd | 0 | The documented clone created the ripple directory. The fresh checkout contained the lockfile and was at 77a3867. |
+| Live demo and PR comment links | 0 | The live demo, the PR #9 report page and its underlying JSON returned HTTP 200. GitHub's comment recorded four checked routes, two intended changes and zero possible side effects. |
+| npm.cmd run --silent trace -- origin/main HEAD | 0 | Emitted valid trace JSON from the documentation branch. |
+| npm.cmd run lint | 0 | Angular template, benchmark script syntax and Git whitespace checks passed. |
+| npm.cmd test | 0 | 45 Node tests and four Angular tests passed. |
+| npm.cmd run build | 0 | Both production builds passed. |
+| Documentation scan and git diff --check | 0 | The changed files contain no personal paths. The change list contains only README.md and docs/EVIDENCE.md, with no generated output. |
+
+
+## Dynamic default verification
+
+Verification ran in the uncommitted codex/plain-language-readme worktree, based on main at 77a3867. Independent review remains pending. The default selects the newest open same-repository PR targeting main and checks the base and head revisions, description, latest successful replay attempt and report checksum. Older publications without this metadata remain available through direct links while retained. Freshness is checked at load and depends on the public GitHub API and the Pages report index. No live deployment of this change was verified. The earlier hosted PR #9 direct-link check remains historical evidence.
+
+| Check | Exit | Observed result |
+| --- | --- | --- |
+| npm.cmd run lint | 0 | Angular diagnostics, benchmark syntax and whitespace checks passed. |
+| npm.cmd test | 0 | 45 Node and four Angular tests passed. |
+| npm.cmd run test:report | 0 | 40 tests passed across desktop and mobile. Covered valid current evidence, no qualifying PR, pending and failed runs, stale revisions, description and attempt, missing or invalid index, checksum mismatch, explicit links and local imports. |
+| node --test packages/action/test/analyze.test.mjs | 0 | Four adapter tests passed. |
+| python -B -m unittest discover -s packages/action/test | 0 | 12 publisher tests passed, including retention of the newer run-attempt metadata. |
+| npm.cmd run build | 0 | Booking and report production builds passed. |
+| Local Chromium preview | 0 | Loopback listener at 127.0.0.1:4221. The home page displayed “Waiting for current evidence for PR #9 to be published.” The explicit sample loaded and showed two screens with possible side effects. |
+| Hosted dynamic default | Planned | Requires deployment and a new qualifying publication with freshness metadata. |
+
+The README preserves the recorded benchmark counts and the separate C04 retry. The documentation update made no changes to the implementation under independent review.

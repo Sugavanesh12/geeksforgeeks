@@ -35,9 +35,11 @@ def decode_summary(archive):
         with bundle.open(entries[0]) as stream:
             data = json.loads(stream.read(ARTIFACT_LIMIT + 1))
     keys = {"version", "pr", "head", "bodyDigest", "verdict", "routes", "checked", "possible", "intended"}
-    if (type(data) is not dict or data.keys() != keys or not integer(data["version"], 1, 1)
+    if (type(data) is not dict or data.keys() not in (keys, keys | {"base"}) or not integer(data["version"], 1, 1)
             or not integer(data["pr"]) or not isinstance(data["head"], str)
             or not re.fullmatch("[0-9a-f]{40}", data["head"])
+            or ("base" in data and (not isinstance(data["base"], str)
+                                    or not re.fullmatch("[0-9a-f]{40}", data["base"])))
             or not isinstance(data["bodyDigest"], str) or not re.fullmatch("[0-9a-f]{64}", data["bodyDigest"])
             or not isinstance(data["verdict"], str) or data["verdict"] not in VERDICTS
             or not all(integer(data[key], 0, 100000) for key in ("routes", "checked", "possible", "intended"))
@@ -172,7 +174,13 @@ def publish(event, api, repository, request=github_json, download=download_summa
         current = request(api, f"/pulls/{number}")
         if (summary and same_pr(current, repo_id, number, run["head_sha"], run["head_branch"])
                 and current["body"] == pr["body"]):
-            collect(number, run_id, run["head_sha"], evidence)
+            proof = None
+            if "base" in summary:
+                if summary["base"] != current["base"]["sha"]:
+                    return
+                proof = {"head": run["head_sha"], "base": summary["base"],
+                         "attempt": run["run_attempt"], "bodyDigest": summary["bodyDigest"]}
+            collect(number, run_id, run["head_sha"], evidence, proof)
         return
 
     comment = None
